@@ -1,0 +1,4 @@
+incidentId,animalType,animalCategory,animalCondition,numberOfAnimals,location,immediateDanger,environmentalRisk,specialRequirements,reporterName,reporterContact,recordedByStaffId,recordedByName,recordedByContact,priority,status,assignedTeamId
+INC001,Bird,,Injured,2,Kandy,Yes,HIGH,Animal carrier|First aid kit,Amal Perera,0771234567,ST001,Nimal Silva,0712345678,CRITICAL,ASSIGNED,TEAM001
+INC002,AquaticAnimal,Fish,Trapped,3,Peradeniya,No,MEDIUM,Water container,Kasun Fernando,0761234567,ST001,Nimal Silva,0712345678,MEDIUM,PENDING_ASSIGNMENT,
+INC003,Mammal,,Injured,1,Kurunegala,Yes,HIGH,Animal carrier,Tharushi Jayawardena,0751234567,ST002,Saman Kumara,0723456789,HIGH,IN_PROGRESS,TEAM002

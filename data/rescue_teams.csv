@@ -1,0 +1,4 @@
+teamId,teamName,supportedAnimalTypes,rescueSkills,availableEquipment,status,currentWorkload,maxSimultaneousIncidents
+TEAM001,Bird Rescue Team,Bird,Climbing|Bird handling,Climbing equipment|Animal carrier,ASSIGNED,1,3
+TEAM002,Mammal Rescue Team,Mammal,Animal handling|First aid,Animal carrier|First aid kit,ASSIGNED,1,2
+TEAM003,Aquatic Rescue Team,Aquatic Animal|Fish|Amphibia,Water rescue|Animal handling,Water container|Rescue net,AVAILABLE,0,2
