@@ -1,13 +1,13 @@
 package model;
 
-public class Animal {
+public abstract class Animal {
 
     private String condition;
     private int numberOfAnimals;
 
     public Animal(String condition, int numberOfAnimals) {
-        this.condition = condition;
-        this.numberOfAnimals = numberOfAnimals;
+        setCondition(condition);
+        setNumberOfAnimals(numberOfAnimals);
     }
 
     public String getCondition() {
@@ -15,6 +15,9 @@ public class Animal {
     }
 
     public void setCondition(String condition) {
+        if (condition == null || condition.trim().isEmpty()) {
+            throw new IllegalArgumentException("Animal condition is required.");
+        }
         this.condition = condition;
     }
 
@@ -23,6 +26,11 @@ public class Animal {
     }
 
     public void setNumberOfAnimals(int numberOfAnimals) {
+        if (numberOfAnimals <= 0) {
+            throw new IllegalArgumentException(
+                    "Number of animals must be greater than zero."
+            );
+        }
         this.numberOfAnimals = numberOfAnimals;
     }
 
