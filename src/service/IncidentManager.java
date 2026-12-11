@@ -129,12 +129,6 @@ public class IncidentManager {
             User reporter = incident.getReporter();
             OrganisationStaff recordedBy = incident.getRecordedBy();
 
-            if (!(recordedBy instanceof RescueCoordinator)) {
-                throw new IllegalArgumentException(
-                        "Incident must be recorded by a rescue coordinator."
-                );
-            }
-
             row[0] = incident.getIncidentId();
             row[1] = animalType;
             row[2] = animalCategory;
@@ -151,9 +145,15 @@ public class IncidentManager {
             row[8] = reporter.getName();
             row[9] = reporter.getContactNumber();
 
-            row[10] = recordedBy.getStaffId();
-            row[11] = recordedBy.getName();
-            row[12] = recordedBy.getContactNumber();
+            if (recordedBy == null) {
+                row[10] = "";
+                row[11] = "";
+                row[12] = "";
+            } else {
+                row[10] = recordedBy.getStaffId();
+                row[11] = recordedBy.getName();
+                row[12] = recordedBy.getContactNumber();
+            }
 
             row[13] = incident.getPriority().name();
             row[14] = incident.getStatus().name();

@@ -47,10 +47,6 @@ public class RescueIncident {
             throw new IllegalArgumentException("Reporter information is required.");
         }
 
-        if (recordedBy == null) {
-            throw new IllegalArgumentException("Recorder information is required.");
-        }
-
         this.incidentId = incidentId;
         this.animal = animal;
         this.location = location;

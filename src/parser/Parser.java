@@ -63,11 +63,30 @@ public class Parser {
         );
 
         // Create recordedBy -> RescueCoordinator
-        RescueCoordinator recordedBy = new RescueCoordinator(
-                row[RECORDED_BY_STAFF_ID].trim(),
-                row[RECORDED_BY_NAME].trim(),
-                row[RECORDED_BY_CONTACT].trim()
-        );
+        OrganisationStaff recordedBy = null;
+
+        String staffId = row[RECORDED_BY_STAFF_ID].trim();
+        String staffName = row[RECORDED_BY_NAME].trim();
+        String staffContact = row[RECORDED_BY_CONTACT].trim();
+
+        if (!staffId.isEmpty()
+                || !staffName.isEmpty()
+                || !staffContact.isEmpty()) {
+
+            if (staffId.isEmpty()
+                    || staffName.isEmpty()
+                    || staffContact.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Incomplete coordinator information."
+                );
+            }
+
+            recordedBy = new RescueCoordinator(
+                    staffId,
+                    staffName,
+                    staffContact
+            );
+        }
 
         RescueIncident incident = new RescueIncident(
                 row[INCIDENT_ID].trim(),
@@ -109,28 +128,27 @@ public class Parser {
             throw new IllegalArgumentException("Animal type is required.");
         }
 
-        String type = animalType.trim();
+        String type = normalizeForComparison(animalType);
 
-        int animalCount = parseInteger(
-                numberOfAnimals,
-                "Number of animals"
-        );
+        int animalCount = parseInteger(numberOfAnimals, "Number of animals");
 
         Animal animal;
 
-        if (type.equalsIgnoreCase("Bird")) {
-
+        if (type.equals("bird")) {
             animal = new Bird(condition.trim(), animalCount);
 
-        } else if (type.equalsIgnoreCase("Mammal")) {
-
+        } else if (type.equals("mammal")) {
             animal = new Mammal(condition.trim(), animalCount);
 
-        } else if (type.equalsIgnoreCase("Reptile")) {
-
+        } else if (type.equals("reptile")) {
             animal = new Reptile(condition.trim(), animalCount);
 
-        } else if (type.equalsIgnoreCase("Aquatic Animal")) {
+        } else if (type.equals("aquaticanimal")) {
+            if (animalCategory == null || animalCategory.trim().isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Animal category is required for aquatic animals."
+                );
+            }
 
             AquaticAnimal aquaticAnimal =
                     new AquaticAnimal(condition.trim(), animalCount);
@@ -140,9 +158,8 @@ public class Parser {
             animal = aquaticAnimal;
 
         } else {
-
             throw new IllegalArgumentException(
-                    "Invalid animal type: " + type
+                    "Invalid animal type: " + animalType
             );
         }
 
@@ -260,20 +277,22 @@ public class Parser {
 
     // String -> Boolean conversion
     private boolean parseBoolean(String value) {
-
         if (value == null) {
             throw new IllegalArgumentException(
                     "Immediate danger value is required."
             );
         }
-
         String cleanedValue = value.trim();
 
-        if (cleanedValue.equalsIgnoreCase("true")) {
+        if (cleanedValue.equalsIgnoreCase("true")
+                || cleanedValue.equalsIgnoreCase("yes")) {
+
             return true;
         }
 
-        if (cleanedValue.equalsIgnoreCase("false")) {
+        if (cleanedValue.equalsIgnoreCase("false")
+                || cleanedValue.equalsIgnoreCase("no")) {
+
             return false;
         }
 
@@ -293,20 +312,20 @@ public class Parser {
                     enumType.getSimpleName() + " value is required."
             );
         }
+        String cleanedValue = normalizeForComparison(value);
 
-        try {
-            return Enum.valueOf(
-                    enumType,
-                    value.trim().toUpperCase()
-            );
+        for (T enumConstant : enumType.getEnumConstants()) {
 
-        } catch (IllegalArgumentException e) {
+            String enumValue = normalizeForComparison(enumConstant.name());
 
-            throw new IllegalArgumentException(
-                    "Invalid " + enumType.getSimpleName()
-                            + " value: " + value
-            );
+            if (cleanedValue.equals(enumValue)) {
+                return enumConstant;
+            }
         }
+
+        throw new IllegalArgumentException(
+                "Invalid " + enumType.getSimpleName() + " value: " + value
+        );
     }
 
 
@@ -320,5 +339,12 @@ public class Parser {
                             + expectedCount + " columns."
             );
         }
+    }
+
+    private String normalizeForComparison(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replaceAll("\\s+", "").toLowerCase();
     }
 }
