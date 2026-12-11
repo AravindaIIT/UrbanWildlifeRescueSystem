@@ -1,13 +1,36 @@
 package ui;
 
+import service.IncidentManager;
+import service.IncidentPriorityCalculator;
+import service.RescueTeamManager;
+import service.TeamMatchingService;
+import util.ReportGenerator;
+
 import java.util.Scanner;
 
 public class ConsoleUI {
 
     private final Scanner scanner;
 
-    public ConsoleUI() {
-        scanner = new Scanner(System.in);
+    private final IncidentManager incidentManager;
+    private final RescueTeamManager rescueTeamManager;
+    private final IncidentPriorityCalculator priorityCalculator;
+    private final TeamMatchingService teamMatchingService;
+    private final ReportGenerator reportGenerator;
+
+    public ConsoleUI(
+            IncidentManager incidentManager,
+            RescueTeamManager rescueTeamManager,
+            IncidentPriorityCalculator priorityCalculator,
+            TeamMatchingService teamMatchingService,
+            ReportGenerator reportGenerator) {
+
+        this.scanner = new Scanner(System.in);
+        this.incidentManager = incidentManager;
+        this.rescueTeamManager = rescueTeamManager;
+        this.priorityCalculator = priorityCalculator;
+        this.teamMatchingService = teamMatchingService;
+        this.reportGenerator = reportGenerator;
     }
 
     public void start() {
