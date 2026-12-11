@@ -70,6 +70,20 @@ public class IncidentManager {
         return null;
     }
 
+    //generate the incident ID
+    public String generateIncidentId() {
+        int nextNumber = 1;
+
+        while (true) {
+            String incidentId = String.format("INC%03d", nextNumber);
+
+            if (findIncidentById(incidentId) == null) {
+                return incidentId;
+            }
+            nextNumber++;
+        }
+    }
+
     //add incident
     public void addIncident(RescueIncident incident) throws IOException {
 

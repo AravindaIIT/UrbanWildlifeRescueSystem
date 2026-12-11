@@ -300,23 +300,48 @@ public class ConsoleUI {
                 );
             }
 
-
-            // Create reporter
+            //Create reporter
             model.User reporter = new model.User(
                     reporterName,
                     reporterContact
             );
 
-            System.out.println("\nIncident information validated successfully.");
+            // Generate incident ID
+            String incidentId = incidentManager.generateIncidentId();
+
+            // Convert special requirements into a list
+            List<String> specialRequirements = new ArrayList<>(
+                    new parser.Parser().parseList(requirementsInput)
+            );
+
+            // Create rescue incident
+            model.RescueIncident incident = new model.RescueIncident(
+                    incidentId,
+                    animal,
+                    location,
+                    immediateDanger,
+                    specialRequirements,
+                    reporter,
+                    null
+            );
+
+            // Save incident
+            incidentManager.addIncident(incident);
+
+            System.out.println("\nIncident successfully reported!");
+            System.out.println("Incident ID: " + incidentId);
+            System.out.println("The rescue coordination team can now review your incident.");
 
         } catch (IllegalArgumentException e) {
 
             System.out.println("\nInvalid incident information: " + e.getMessage());
 
+        } catch (java.io.IOException e) {
+
+            System.out.println("\nUnable to save the incident: " + e.getMessage());
+
         }
     }
-
-
 
     //validates a menu choice
     private int readChoice() {
