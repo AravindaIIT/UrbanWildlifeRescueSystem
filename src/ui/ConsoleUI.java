@@ -8,6 +8,12 @@ import util.ReportGenerator;
 
 import java.util.Scanner;
 
+import model.Animal;
+import model.AquaticAnimal;
+import model.User;
+import java.util.List;
+import java.util.ArrayList;
+
 public class ConsoleUI {
 
     private final Scanner scanner;
@@ -93,7 +99,7 @@ public class ConsoleUI {
             switch (choice) {
 
                 case 1:
-                    System.out.println("Incident reporting will be implemented.");
+                    reportNewIncident();
                     break;
 
                 case 2:
@@ -218,6 +224,99 @@ public class ConsoleUI {
             }
         }
     }
+
+    private void reportNewIncident() {
+
+        System.out.println("\n========== REPORT NEW INCIDENT ==========");
+
+        try {
+
+            // Animal info
+            System.out.println("\n--- Animal Information ---");
+
+            System.out.print("Enter animal type (Bird/Mammal/Reptile/Aquatic Animal): ");
+            String animalType = scanner.nextLine().trim();
+
+            String animalCategory = "";
+
+            if (animalType.equalsIgnoreCase("Aquatic Animal")
+                    || animalType.equalsIgnoreCase("AquaticAnimal")) {
+
+                System.out.print("Enter animal category (e.g. Fish, Amphibia, Unknown): ");
+                animalCategory = scanner.nextLine().trim();
+            }
+
+            System.out.print("Enter animal condition: ");
+            String condition = scanner.nextLine().trim();
+
+            System.out.print("Enter number of animals: ");
+            String numberOfAnimals = scanner.nextLine().trim();
+
+
+            // Incident info
+            System.out.println("\n--- Incident Information ---");
+
+            System.out.print("Enter incident location: ");
+            String location = scanner.nextLine().trim();
+
+            System.out.print("Is the animal in immediate danger? (Yes/No): ");
+            String dangerInput = scanner.nextLine().trim();
+
+            System.out.print("Enter special requirements (separate multiple items with |, or press Enter if none): ");
+            String requirementsInput = scanner.nextLine().trim();
+
+
+            // Reporter info
+            System.out.println("\n--- Reporter Information ---");
+
+            System.out.print("Enter your name: ");
+            String reporterName = scanner.nextLine().trim();
+
+            System.out.print("Enter your contact number: ");
+            String reporterContact = scanner.nextLine().trim();
+
+
+            // Validate animal info
+            parser.Parser parser = new parser.Parser();
+
+            model.Animal animal = parser.parseAnimal(
+                    animalType,
+                    animalCategory,
+                    condition,
+                    numberOfAnimals
+            );
+
+
+            // Validate immediate danger
+            boolean immediateDanger;
+
+            if (dangerInput.equalsIgnoreCase("Yes")) {
+                immediateDanger = true;
+            } else if (dangerInput.equalsIgnoreCase("No")) {
+                immediateDanger = false;
+            } else {
+                throw new IllegalArgumentException(
+                        "Please enter Yes or No for immediate danger."
+                );
+            }
+
+
+            // Create reporter
+            model.User reporter = new model.User(
+                    reporterName,
+                    reporterContact
+            );
+
+            System.out.println("\nIncident information validated successfully.");
+
+        } catch (IllegalArgumentException e) {
+
+            System.out.println("\nInvalid incident information: " + e.getMessage());
+
+        }
+    }
+
+
 
     //validates a menu choice
     private int readChoice() {
