@@ -179,8 +179,8 @@ public class RescueTeamManager {
             saveTeams();
 
         } catch (IOException e) {
-            team.getTeamMembers().remove(member);
-            throw e;
+            team.removeTeamMember(member);
+            throw new RuntimeException("Failed to save team member.", e);
         }
     }
 
