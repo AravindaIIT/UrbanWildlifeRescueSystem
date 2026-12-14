@@ -1,0 +1,21 @@
+========================================
+PENDING INCIDENTS REPORT
+========================================
+
+Total Incidents: 1
+
+----------------------------------------
+Incident ID: INC001
+Animal Type: Bird
+Animal Condition: Injured
+Number of Animals: 2
+Location: Kandy
+Immediate Danger: true
+Priority: HIGH
+Status: PENDING_ASSIGNMENT
+Assigned Team: Not assigned
+Reporter: Test Reporter
+Reporter Contact: 0771234567
+
+========================================
+END OF REPORT
