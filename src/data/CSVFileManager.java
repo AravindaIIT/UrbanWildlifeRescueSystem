@@ -13,9 +13,9 @@ import java.util.Scanner;
 
 public class CSVFileManager {
 
-    private static final String INCIDENTS_FILE = "data/incidents.csv";
-    private static final String RESCUE_TEAMS_FILE = "data/rescue_teams.csv";
-    private static final String TEAM_MEMBERS_FILE = "data/team_members.csv";
+    private final String incidentsFile;
+    private final String rescueTeamsFile;
+    private final String teamMembersFile;
 
     private static final String INCIDENTS_HEADER =
             "incidentId, animalType, animalCategory, animalCondition, numberOfAnimals, location, immediateDanger," +
@@ -34,9 +34,17 @@ public class CSVFileManager {
     private static final int TEAM_MEMBER_COLUMNS = 4;
 
     public CSVFileManager() throws IOException {
-        createFileIfNotExists(INCIDENTS_FILE, INCIDENTS_HEADER);
-        createFileIfNotExists(RESCUE_TEAMS_FILE, RESCUE_TEAMS_HEADER);
-        createFileIfNotExists(TEAM_MEMBERS_FILE, TEAM_MEMBERS_HEADER);
+        this("data/incidents.csv", "data/rescue_teams.csv", "data/team_members.csv");
+    }
+
+    public CSVFileManager(String incidentsFile, String rescueTeamsFile, String teamMembersFile) throws IOException {
+        this.incidentsFile = incidentsFile;
+        this.rescueTeamsFile = rescueTeamsFile;
+        this.teamMembersFile = teamMembersFile;
+
+        createFileIfNotExists(incidentsFile, INCIDENTS_HEADER);
+        createFileIfNotExists(rescueTeamsFile, RESCUE_TEAMS_HEADER);
+        createFileIfNotExists(teamMembersFile, TEAM_MEMBERS_HEADER);
     }
 
     private void createFileIfNotExists(String fileName, String header)
@@ -67,7 +75,7 @@ public class CSVFileManager {
 
     public List<String[]> readIncidentRows() throws IOException {
         return readCsvRows(
-                INCIDENTS_FILE,
+                incidentsFile,
                 INCIDENTS_HEADER,
                 INCIDENT_COLUMNS
         );
@@ -75,7 +83,7 @@ public class CSVFileManager {
 
     public List<String[]> readRescueTeamRows() throws IOException {
         return readCsvRows(
-                RESCUE_TEAMS_FILE,
+                rescueTeamsFile,
                 RESCUE_TEAMS_HEADER,
                 RESCUE_TEAM_COLUMNS
         );
@@ -83,7 +91,7 @@ public class CSVFileManager {
 
     public List<String[]> readTeamMemberRows() throws IOException {
         return readCsvRows(
-                TEAM_MEMBERS_FILE,
+                teamMembersFile,
                 TEAM_MEMBERS_HEADER,
                 TEAM_MEMBER_COLUMNS
         );
@@ -225,19 +233,19 @@ public class CSVFileManager {
     public void saveIncidentRows(List<String[]> rows)
             throws IOException {
 
-        rewriteCsvFile(INCIDENTS_FILE, INCIDENTS_HEADER, rows);
+        rewriteCsvFile(incidentsFile, INCIDENTS_HEADER, rows);
     }
 
     public void saveRescueTeamRows(List<String[]> rows)
             throws IOException {
 
-        rewriteCsvFile(RESCUE_TEAMS_FILE, RESCUE_TEAMS_HEADER, rows);
+        rewriteCsvFile(rescueTeamsFile, RESCUE_TEAMS_HEADER, rows);
     }
 
     public void saveTeamMemberRows(List<String[]> rows)
             throws IOException {
 
-        rewriteCsvFile(TEAM_MEMBERS_FILE, TEAM_MEMBERS_HEADER, rows);
+        rewriteCsvFile(teamMembersFile, TEAM_MEMBERS_HEADER, rows);
     }
 
     private void rewriteCsvFile(
