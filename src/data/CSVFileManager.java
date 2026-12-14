@@ -97,6 +97,7 @@ public class CSVFileManager {
         );
     }
 
+
     private List<String[]> readCsvRows(
             String fileName,
             String header,
@@ -109,14 +110,16 @@ public class CSVFileManager {
             return rows;
         }
 
+        int lineNumber = 1;
+        String errorMessage = null;
+        Exception parsingException = null;
+
         try (Scanner scanner = new Scanner(file)) {
 
             // Skip the header
             if (scanner.hasNextLine()) {
                 scanner.nextLine();
             }
-
-            int lineNumber = 1;
 
             while (scanner.hasNextLine()) {
 
@@ -140,21 +143,26 @@ public class CSVFileManager {
                     rows.add(values);
 
                 } catch (IllegalArgumentException e) {
-
-                    preserveCorruptedFile(file, header);
-
-                    throw new IOException(
-                            "Invalid CSV file: " + fileName +
-                                    ". Problem on line " + lineNumber +
-                                    ". The original file was preserved and a new file was created.",
-                            e
-                    );
+                    errorMessage = "Invalid CSV file: " + fileName +
+                            ". Problem on line " + lineNumber +
+                            ". The original file was preserved and a new file was created.";
+                    parsingException = e;
+                    break;
                 }
             }
         }
 
+        // The Scanner is now closed, so the file can safely be moved.
+        if (errorMessage != null) {
+
+            preserveCorruptedFile(file, header);
+
+            throw new IOException(errorMessage, parsingException);
+        }
+
         return rows;
     }
+
 
     private void preserveCorruptedFile(File file, String header)
             throws IOException {
