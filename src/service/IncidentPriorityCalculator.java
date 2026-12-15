@@ -11,9 +11,12 @@ public class IncidentPriorityCalculator {
             throw new IllegalArgumentException("Incident cannot be null.");
         }
 
+        if (incident.getAnimal() == null) {
+            throw new IllegalArgumentException("Animal information is required.");
+        }
+
         int score = 0;
 
-        // immediate danger
         if (incident.isImmediateDanger()) {
             score += 3;
         }
@@ -30,17 +33,22 @@ public class IncidentPriorityCalculator {
         // Determine final priority
         if (score >= 5) {
             return IncidentPriority.CRITICAL;
-        } else if (score >= 4) {
-            return IncidentPriority.HIGH;
-        } else if (score >= 2) {
-            return IncidentPriority.MEDIUM;
-        } else {
-            return IncidentPriority.LOW;
         }
+
+        if (score >= 4) {
+            return IncidentPriority.HIGH;
+        }
+
+        if (score >= 2) {
+            return IncidentPriority.MEDIUM;
+        }
+
+        return IncidentPriority.LOW;
     }
 
     // update incident priority for the object
     public void assessIncident(RescueIncident incident) {
+
         IncidentPriority priority = calculatePriority(incident);
         incident.setPriority(priority);
     }

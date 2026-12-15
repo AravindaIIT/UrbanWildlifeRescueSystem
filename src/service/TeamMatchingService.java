@@ -12,22 +12,25 @@ import java.util.List;
 public class TeamMatchingService {
 
     //Find all suitable rescue teams
-    public List<RescueTeam> findSuitableTeams(
-            RescueIncident incident,
-            List<RescueTeam> rescueTeams) {
+    public List<RescueTeam> findSuitableTeams(RescueIncident incident, List<RescueTeam> rescueTeams) {
 
         if (incident == null) {
-            throw new IllegalArgumentException(
-                    "Incident cannot be null."
-            );
+            throw new IllegalArgumentException("Incident cannot be null.");
+        }
+
+        if (incident.getAnimal() == null) {
+            throw new IllegalArgumentException("Animal information is required.");
         }
 
         if (rescueTeams == null) {
-            throw new IllegalArgumentException(
-                    "Rescue team list cannot be null."
-            );
+            throw new IllegalArgumentException("Rescue team list cannot be null.");
         }
 
+        String animalType = incident.getAnimal().getAnimalType();
+
+        if (animalType == null || animalType.isBlank()) {
+            throw new IllegalArgumentException("Animal type is required.");
+        }
 
         List<RescueTeam> suitableTeams = new ArrayList<>();
 
@@ -37,37 +40,36 @@ public class TeamMatchingService {
                 continue;
             }
 
-            if (isTeamSuitable(incident, team)) {
+            if (isTeamSuitable(animalType, team)) {
                 suitableTeams.add(team);
             }
         }
 
         SortUtil.quickSortRescueTeams(suitableTeams);
+
         return suitableTeams;
     }
 
-    // Check suitability of the team to incident
-    private boolean isTeamSuitable(
-            RescueIncident incident,
-            RescueTeam team) {
 
-        if (team.getStatus() == TeamStatus.UNAVAILABLE) {
+    private boolean isTeamSuitable(String animalType, RescueTeam team) {
+
+        if (team.getStatus() == null || team.getStatus() == TeamStatus.UNAVAILABLE) {
             return false;
         }
 
         // Check maximum incidents
-        if (team.getCurrentWorkload()
-                >= team.getMaxSimultaneousIncidents()) {
+        if (team.getCurrentWorkload() >= team.getMaxSimultaneousIncidents()) {
             return false;
         }
 
         // Check animal compatibility
-        String animalType = incident.getAnimal().getAnimalType();
+        for (String supportedType : team.getSupportedAnimalTypes()) {
 
-        if (!team.getSupportedAnimalTypes().stream()
-                .anyMatch(type -> type.equalsIgnoreCase(animalType))) {
-            return false;
+            if (supportedType != null && supportedType.equalsIgnoreCase(animalType)) {
+                return true;
+            }
         }
-        return true;
+
+        return false;
     }
 }
