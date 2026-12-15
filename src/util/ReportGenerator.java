@@ -5,8 +5,10 @@ import model.RescueIncident;
 
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,13 +16,10 @@ public class ReportGenerator {
 
     private static final String REPORT_DIRECTORY = "reports";
 
-    public void generateReports(List<RescueIncident> incidents)
-            throws IOException {
+    public void generateReports(List<RescueIncident> incidents) throws IOException {
 
         if (incidents == null) {
-            throw new IllegalArgumentException(
-                    "Incident list cannot be null."
-            );
+            throw new IllegalArgumentException("Incident list cannot be null.");
         }
 
         List<RescueIncident> pendingIncidents = new ArrayList<>();
@@ -44,8 +43,7 @@ public class ReportGenerator {
     }
 
     // Generate pending incidents report
-    private void generatePendingReport(
-            List<RescueIncident> incidents) throws IOException {
+    private void generatePendingReport(List<RescueIncident> incidents) throws IOException {
 
         String fileName = REPORT_DIRECTORY + File.separator + "pending_incidents_report.txt";
 
@@ -53,8 +51,7 @@ public class ReportGenerator {
     }
 
     // Generate completed incident
-    private void generateCompletedReport(
-            List<RescueIncident> incidents) throws IOException {
+    private void generateCompletedReport(List<RescueIncident> incidents) throws IOException {
 
         String fileName = REPORT_DIRECTORY + File.separator + "completed_incidents_report.txt";
 
@@ -62,18 +59,15 @@ public class ReportGenerator {
     }
 
     // write into a txt file
-    private void writeReport(
-            String fileName,
-            String reportTitle,
-            List<RescueIncident> incidents) throws IOException {
+    private void writeReport(String fileName, String reportTitle, List<RescueIncident> incidents) throws IOException {
 
         File directory = new File(REPORT_DIRECTORY);
 
-        if (!directory.exists()) {
-            directory.mkdirs();
+        if (!directory.exists() && !directory.mkdirs()) {
+            throw new IOException("Unable to create report directory: " + directory.getAbsolutePath());
         }
 
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
+        try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(fileName), StandardCharsets.UTF_8))) {
 
             writer.write("========================================");
             writer.newLine();
@@ -94,51 +88,7 @@ public class ReportGenerator {
             } else {
 
                 for (RescueIncident incident : incidents) {
-                    writer.write("----------------------------------------");
-                    writer.newLine();
-
-                    writer.write("Incident ID: " + incident.getIncidentId());
-                    writer.newLine();
-
-                    writer.write("Animal Type: " + incident.getAnimal().getAnimalType());
-                    writer.newLine();
-
-                    writer.write("Animal Condition: " + incident.getAnimal().getCondition());
-                    writer.newLine();
-
-                    writer.write("Number of Animals: " + incident.getAnimal().getNumberOfAnimals());
-                    writer.newLine();
-
-                    writer.write("Location: " + incident.getLocation());
-                    writer.newLine();
-
-                    writer.write("Immediate Danger: " + incident.isImmediateDanger());
-                    writer.newLine();
-
-                    writer.write("Priority: " + incident.getPriority());
-                    writer.newLine();
-
-                    writer.write("Status: " + incident.getStatus());
-                    writer.newLine();
-
-                    String assignedTeamId = incident.getAssignedTeamId();
-
-                    if (assignedTeamId == null) {
-                        writer.write("Assigned Team: Not assigned");
-                    } else {
-                        writer.write(
-                                "Assigned Team: " + assignedTeamId
-                        );
-                    }
-                    writer.newLine();
-
-                    writer.write("Reporter: " + incident.getReporter().getName());
-                    writer.newLine();
-
-                    writer.write("Reporter Contact: " + incident.getReporter().getContactNumber());
-                    writer.newLine();
-
-                    writer.newLine();
+                    writeIncidentDetails(writer, incident);
                 }
             }
 
@@ -147,5 +97,53 @@ public class ReportGenerator {
             writer.write("END OF REPORT");
             writer.newLine();
         }
+    }
+
+    private void writeIncidentDetails(BufferedWriter writer, RescueIncident incident) throws IOException {
+
+        writer.write("----------------------------------------");
+        writer.newLine();
+
+        writer.write("Incident ID: " + incident.getIncidentId());
+        writer.newLine();
+
+        writer.write("Animal Type: " + incident.getAnimal().getAnimalType());
+        writer.newLine();
+
+        writer.write("Animal Condition: " + incident.getAnimal().getCondition());
+        writer.newLine();
+
+        writer.write("Number of Animals: " + incident.getAnimal().getNumberOfAnimals());
+        writer.newLine();
+
+        writer.write("Location: " + incident.getLocation());
+        writer.newLine();
+
+        writer.write("Immediate Danger: " + incident.isImmediateDanger());
+        writer.newLine();
+
+        writer.write("Priority: " + incident.getPriority());
+        writer.newLine();
+
+        writer.write("Status: " + incident.getStatus());
+        writer.newLine();
+
+        String assignedTeamId = incident.getAssignedTeamId();
+
+        if (assignedTeamId == null || assignedTeamId.isBlank()) {
+            writer.write("Assigned Team: Not assigned");
+        } else {
+            writer.write("Assigned Team: " + assignedTeamId);
+        }
+
+        writer.newLine();
+
+        writer.write("Reporter: " + incident.getReporter().getName());
+        writer.newLine();
+
+        writer.write("Reporter Contact: " + incident.getReporter().getContactNumber());
+        writer.newLine();
+
+        writer.newLine();
     }
 }

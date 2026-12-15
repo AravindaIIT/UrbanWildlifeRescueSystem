@@ -1,6 +1,7 @@
 package util;
 
 import model.RescueTeam;
+
 import java.util.List;
 
 public class SortUtil {
@@ -8,18 +9,29 @@ public class SortUtil {
     // Sorts teams - quick sort
     public static void quickSortRescueTeams(List<RescueTeam> rescueTeams) {
 
-        if (rescueTeams == null || rescueTeams.size() <= 1) {
+        if (rescueTeams == null) {
+            throw new IllegalArgumentException("Rescue team list cannot be null.");
+        }
+
+        if (rescueTeams.size() <= 1) {
             return;
+        }
+
+        for (RescueTeam team : rescueTeams) {
+
+            if (team == null) {
+                throw new IllegalArgumentException("Rescue team list cannot contain null entries.");
+            }
+
+            if (team.getTeamId() == null) {
+                throw new IllegalArgumentException("Rescue team ID cannot be null.");
+            }
         }
 
         quickSort(rescueTeams, 0, rescueTeams.size() - 1);
     }
 
-
-    private static void quickSort(
-            List<RescueTeam> rescueTeams,
-            int low,
-            int high) {
+    private static void quickSort(List<RescueTeam> rescueTeams, int low, int high) {
 
         if (low < high) {
 
@@ -31,10 +43,7 @@ public class SortUtil {
     }
 
     //declare pivot point
-    private static int partition(
-            List<RescueTeam> rescueTeams,
-            int low,
-            int high) {
+    private static int partition(List<RescueTeam> rescueTeams, int low, int high) {
 
         String pivot = rescueTeams.get(high).getTeamId();
 
