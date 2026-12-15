@@ -1,8 +1,9 @@
-package ui;
+package ui.helper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
@@ -13,18 +14,9 @@ public class DisplayHelper {
         System.out.println();
 
         try {
-            java.nio.file.Path bannerPath = Paths.get("../banner.txt");
+            Path bannerPath = Paths.get("../banner.txt");
 
-            System.out.println("Looking for banner at: "
-                    + bannerPath.toAbsolutePath());
-
-            System.out.println("File exists: "
-                    + Files.exists(bannerPath));
-
-            List<String> lines = Files.readAllLines(
-                    bannerPath,
-                    StandardCharsets.UTF_8
-            );
+            List<String> lines = Files.readAllLines(bannerPath, StandardCharsets.UTF_8);
 
             for (String line : lines) {
                 System.out.println(line);
@@ -32,7 +24,6 @@ public class DisplayHelper {
 
         } catch (IOException e) {
             System.out.println("Unable to load the logo.");
-            e.printStackTrace();
         }
 
         System.out.println();
@@ -41,6 +32,7 @@ public class DisplayHelper {
     }
 
     public void displayHeading(String heading) {
+
         System.out.println();
         System.out.println("==================================================");
         System.out.println("  " + heading);
@@ -53,5 +45,29 @@ public class DisplayHelper {
 
     public void displayMessage(String message) {
         System.out.println(message);
+    }
+
+    public void displaySuccess(String message) {
+        System.out.println("\n" + message);
+    }
+
+    public void displayError(String message) {
+        System.out.println("\n" + message);
+    }
+
+    public void displayMenu(String heading, String[] options) {
+
+        displayHeading(heading);
+
+        System.out.println();
+
+        for (int i = 0; i < options.length; i++) {
+            System.out.println("  [" + (i + 1) + "] " + options[i]);
+            System.out.println();
+        }
+
+        displaySeparator();
+
+        System.out.print("  Select an option: ");
     }
 }
