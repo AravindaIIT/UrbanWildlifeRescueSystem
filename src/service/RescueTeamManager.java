@@ -9,6 +9,11 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import util.SearchUtil;
+
+import java.util.Collections;
+import java.util.Comparator;
+
 public class RescueTeamManager {
 
     private List<RescueTeam> rescueTeams;
@@ -29,7 +34,7 @@ public class RescueTeamManager {
 
         rescueTeams.clear();
 
-        // rescue teams
+        // Load rescue teams
         List<String[]> teamRows =
                 csvFileManager.readRescueTeamRows();
 
@@ -37,17 +42,32 @@ public class RescueTeamManager {
 
             RescueTeam team = parser.parseRescueTeam(row);
 
-            if (findTeamById(team.getTeamId()) != null) {
-                throw new IllegalArgumentException(
-                        "Duplicate rescue team ID: " + team.getTeamId()
-                );
-            }
-
             rescueTeams.add(team);
         }
 
+        // Sort teams by ID before performing binary search
+        Collections.sort(
+                rescueTeams,
+                Comparator.comparing(
+                        RescueTeam::getTeamId,
+                        String.CASE_INSENSITIVE_ORDER
+                )
+        );
 
-        //Load team members
+        // Check for duplicate team IDs
+        for (int i = 1; i < rescueTeams.size(); i++) {
+
+            String previousId = rescueTeams.get(i - 1).getTeamId();
+            String currentId = rescueTeams.get(i).getTeamId();
+
+            if (previousId.equalsIgnoreCase(currentId)) {
+                throw new IllegalArgumentException(
+                        "Duplicate rescue team ID: " + currentId
+                );
+            }
+        }
+
+        // Load team members
         List<String[]> memberRows =
                 csvFileManager.readTeamMemberRows();
 
@@ -72,6 +92,7 @@ public class RescueTeamManager {
                         "Duplicate staff ID: " + member.getStaffId()
                 );
             }
+
             team.addTeamMember(member);
         }
     }
@@ -84,20 +105,17 @@ public class RescueTeamManager {
     }
 
 
-    // Searches for a team using ID
+    //searches a team
     public RescueTeam findTeamById(String teamId) {
 
         if (teamId == null || teamId.trim().isEmpty()) {
             return null;
         }
 
-        for (RescueTeam team : rescueTeams) {
-
-            if (team.getTeamId().equalsIgnoreCase(teamId.trim())) {
-                return team;
-            }
-        }
-        return null;
+        return SearchUtil.binarySearchRescueTeamById(
+                rescueTeams,
+                teamId
+        );
     }
 
 
@@ -137,6 +155,13 @@ public class RescueTeamManager {
             );
         }
         rescueTeams.add(team);
+
+        rescueTeams.sort(
+                Comparator.comparing(
+                        RescueTeam::getTeamId,
+                        String.CASE_INSENSITIVE_ORDER
+                )
+        );
 
         try {
             saveTeams();
