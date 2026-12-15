@@ -4,6 +4,8 @@ import model.RescueIncident;
 import model.RescueTeam;
 import model.TeamStatus;
 
+import util.SortUtil;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,6 +42,7 @@ public class TeamMatchingService {
             }
         }
 
+        SortUtil.quickSortRescueTeams(suitableTeams);
         return suitableTeams;
     }
 

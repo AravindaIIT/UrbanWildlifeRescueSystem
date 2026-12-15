@@ -15,6 +15,7 @@ import model.User;
 import model.TeamStatus;
 import parser.Parser;
 import data.CSVFileManager;
+import util.SearchUtil;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -191,12 +192,10 @@ public class IncidentManager {
 
         RescueTeam selectedTeam = null;
 
-        for (RescueTeam team : suitableTeams) {
-            if (team.getTeamId().equalsIgnoreCase(teamId)) {
-                selectedTeam = team;
-                break;
-            }
-        }
+        selectedTeam = SearchUtil.binarySearchRescueTeamById(
+                suitableTeams,
+                teamId
+        );
 
         if (selectedTeam == null) {
             throw new IllegalArgumentException(

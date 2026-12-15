@@ -10,9 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import util.SearchUtil;
-
-import java.util.Collections;
-import java.util.Comparator;
+import util.SortUtil;
 
 public class RescueTeamManager {
 
@@ -45,14 +43,8 @@ public class RescueTeamManager {
             rescueTeams.add(team);
         }
 
-        // Sort teams by ID before performing binary search
-        Collections.sort(
-                rescueTeams,
-                Comparator.comparing(
-                        RescueTeam::getTeamId,
-                        String.CASE_INSENSITIVE_ORDER
-                )
-        );
+        // binary search
+        SortUtil.quickSortRescueTeams(rescueTeams);
 
         // Check for duplicate team IDs
         for (int i = 1; i < rescueTeams.size(); i++) {
@@ -156,12 +148,7 @@ public class RescueTeamManager {
         }
         rescueTeams.add(team);
 
-        rescueTeams.sort(
-                Comparator.comparing(
-                        RescueTeam::getTeamId,
-                        String.CASE_INSENSITIVE_ORDER
-                )
-        );
+        SortUtil.quickSortRescueTeams(rescueTeams);
 
         try {
             saveTeams();
