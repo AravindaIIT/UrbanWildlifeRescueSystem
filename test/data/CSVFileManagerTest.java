@@ -35,7 +35,7 @@ class CSVFileManagerTest {
         );
     }
 
-    // -------------------- File creation tests --------------------
+    // File creation
 
     @Test
     void testCreateCsvFiles() {
@@ -55,7 +55,7 @@ class CSVFileManagerTest {
         assertTrue(teamMembersHeader.startsWith("staffId"));
     }
 
-    // -------------------- Incident CSV tests --------------------
+    // Incident CSV tests
 
     @Test
     void testSaveAndReadIncidentRows() throws IOException {
@@ -82,7 +82,7 @@ class CSVFileManagerTest {
         assertEquals("TEAM001", result.get(0)[15]);
     }
 
-    // -------------------- Rescue team CSV tests --------------------
+    // Rescue team csv tests
 
     @Test
     void testSaveAndReadRescueTeamRows() throws IOException {
@@ -107,7 +107,7 @@ class CSVFileManagerTest {
         assertEquals("AVAILABLE", result.get(0)[5]);
     }
 
-    // -------------------- Team member CSV tests --------------------
+    //team member CSV tests
 
     @Test
     void testSaveAndReadTeamMemberRows() throws IOException {
@@ -128,7 +128,7 @@ class CSVFileManagerTest {
         assertEquals("TEAM001", result.get(0)[3]);
     }
 
-    // -------------------- CSV value escaping test --------------------
+    // handle extra brakers
 
     @Test
     void testSaveAndReadValuesContainingCommasAndQuotes()
@@ -152,7 +152,7 @@ class CSVFileManagerTest {
         assertEquals("Test \"Reporter\"", result.get(0)[8]);
     }
 
-    // -------------------- Empty file test --------------------
+    // empty file
 
     @Test
     void testReadEmptyCsvFiles() throws IOException {
@@ -161,7 +161,7 @@ class CSVFileManagerTest {
         assertTrue(csvFileManager.readTeamMemberRows().isEmpty());
     }
 
-    // -------------------- Corrupted CSV test --------------------
+    // corrupted csv
 
     @Test
     void testReadCorruptedCsvFile() throws IOException {
@@ -180,7 +180,6 @@ class CSVFileManagerTest {
         assertTrue(exception.getMessage().contains("Invalid CSV file"));
         assertTrue(exception.getMessage().contains("line 2"));
 
-        // The original corrupted file should be backed up.
         try (var files = Files.list(tempDirectory)) {
             assertTrue(
                     files.anyMatch(path ->
@@ -190,7 +189,7 @@ class CSVFileManagerTest {
             );
         }
 
-        // A new CSV file with its header should be created.
+        //new CSV file with its header
         assertTrue(Files.exists(incidentsFile));
         assertTrue(
                 Files.readString(incidentsFile).startsWith("incidentId")
