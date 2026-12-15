@@ -14,7 +14,6 @@ public class Main {
     public static void main(String[] args) {
 
         try {
-
             CSVFileManager csvFileManager = new CSVFileManager();
             Parser parser = new Parser();
 

@@ -18,6 +18,9 @@ public class ConsoleUI {
 
     private final Scanner scanner;
 
+    private final DisplayHelper displayHelper;
+    private final TableDisplay tableDisplay;
+
     private final IncidentManager incidentManager;
     private final RescueTeamManager rescueTeamManager;
     private final IncidentPriorityCalculator priorityCalculator;
@@ -32,6 +35,8 @@ public class ConsoleUI {
             ReportGenerator reportGenerator) {
 
         this.scanner = new Scanner(System.in);
+        this.displayHelper = new DisplayHelper();
+        this.tableDisplay = new TableDisplay();
         this.incidentManager = incidentManager;
         this.rescueTeamManager = rescueTeamManager;
         this.priorityCalculator = priorityCalculator;
@@ -40,22 +45,52 @@ public class ConsoleUI {
     }
 
     public void start() {
-        boolean running = true;
-        while (running) {
-            System.out.println("\n======================================");
-            System.out.println(" URBAN WILDLIFE RESCUE SYSTEM");
-            System.out.println("======================================");
-            System.out.println("1. Reporter");
-            System.out.println("2. Rescue Coordinator");
-            System.out.println("3. Rescue Team Member");
-            System.out.println("4. Exit");
-            System.out.println("======================================");
 
-            System.out.print("Select your role: ");
+        boolean running = true;
+
+        displayHelper.displayHeading("URBAN WILDLIFE RESCUE SYSTEM");
+
+        System.out.println();
+        System.out.println("  Wildlife Incident and Rescue Coordination");
+        System.out.println();
+        System.out.println("  Welcome!");
+        System.out.println("  Coordinate incidents, manage rescue teams,");
+        System.out.println("  and support wildlife rescue operations.");
+        System.out.println();
+
+        displayHelper.displaySeparator();
+
+        System.out.println("  Press ENTER to continue...");
+        scanner.nextLine();
+
+        while (running) {
+
+            displayHelper.displayHeading("MAIN MENU");
+
+            System.out.println();
+            System.out.println("  [1] Reporter");
+            System.out.println("      Submit and track wildlife incidents.");
+            System.out.println();
+
+            System.out.println("  [2] Rescue Coordinator");
+            System.out.println("      Manage incidents and rescue teams.");
+            System.out.println();
+
+            System.out.println("  [3] Rescue Team Member");
+            System.out.println("      View and update rescue assignments.");
+            System.out.println();
+
+            System.out.println("  [4] Exit");
+            System.out.println();
+
+            displayHelper.displaySeparator();
+
+            System.out.print("  Select an option: ");
 
             int choice = readChoice();
 
             switch (choice) {
+
                 case 1:
                     displayReporterMenu();
                     break;
@@ -70,11 +105,14 @@ public class ConsoleUI {
 
                 case 4:
                     running = false;
-                    System.out.println("Thank you for using the system.");
+                    displayHelper.displayMessage(
+                            "\nThank you for using the system. Goodbye!"
+                    );
                     break;
 
                 default:
-                    System.out.println("Invalid choice. Please try again.");
+                    displayHelper.displayMessage("Invalid choice.");
+                    waitForEnter();
             }
         }
     }
@@ -86,11 +124,11 @@ public class ConsoleUI {
 
         while (!back) {
 
-            System.out.println("\n========== REPORTER MENU ==========");
+            displayHelper.displayHeading("REPORTER MENU");
             System.out.println("1. Report a Wildlife Incident");
             System.out.println("2. View Reported Incidents");
             System.out.println("3. Back to Main Menu");
-            System.out.println("===================================");
+            System.out.println();
 
             System.out.print("Enter your choice: ");
 
@@ -111,7 +149,8 @@ public class ConsoleUI {
                     break;
 
                 default:
-                    System.out.println("Invalid choice. Please try again.");
+                    displayHelper.displayMessage("Invalid choice.");
+                    waitForEnter();
             }
         }
     }
@@ -123,7 +162,7 @@ public class ConsoleUI {
 
         while (!back) {
 
-            System.out.println("\n======= RESCUE COORDINATOR MENU =======");
+            System.out.println("RESCUE COORDINATOR MENU");
             System.out.println("1. View All Incidents");
             System.out.println("2. Search for an Incident");
             System.out.println("3. Assess Incident Priority");
@@ -133,7 +172,7 @@ public class ConsoleUI {
             System.out.println("7. Update Incident Status");
             System.out.println("8. Generate Rescue Reports");
             System.out.println("9. Back to Main Menu");
-            System.out.println("======================================");
+            System.out.println();
 
             System.out.print("Enter your choice: ");
 
@@ -178,7 +217,8 @@ public class ConsoleUI {
                     break;
 
                 default:
-                    System.out.println("Invalid choice. Please try again.");
+                    displayHelper.displayMessage("Invalid choice.");
+                    waitForEnter();
             }
         }
     }
@@ -190,12 +230,12 @@ public class ConsoleUI {
 
         while (!back) {
 
-            System.out.println("\n======= RESCUE TEAM MEMBER MENU =======");
+            System.out.println("RESCUE TEAM MEMBER MENU");
             System.out.println("1. View Assigned Incidents");
             System.out.println("2. View Incident Details");
             System.out.println("3. Update Rescue Status");
             System.out.println("4. Back to Main Menu");
-            System.out.println("=======================================");
+            System.out.println();
 
             System.out.print("Enter your choice: ");
 
@@ -220,7 +260,8 @@ public class ConsoleUI {
                     break;
 
                 default:
-                    System.out.println("Invalid choice. Please try again.");
+                    displayHelper.displayMessage("Invalid choice.");
+                    waitForEnter();
             }
         }
     }
@@ -341,6 +382,11 @@ public class ConsoleUI {
             System.out.println("\nUnable to save the incident: " + e.getMessage());
 
         }
+    }
+
+    private void waitForEnter() {
+        System.out.println("\nPress ENTER to try again...");
+        scanner.nextLine();
     }
 
     //validates a menu choice
