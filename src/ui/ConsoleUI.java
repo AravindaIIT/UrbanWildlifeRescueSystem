@@ -7,15 +7,16 @@ import service.RescueTeamManager;
 import service.TeamMatchingService;
 import util.ReportGenerator;
 
-import java.util.Scanner;
+import parser.Parser;
 
-import java.util.List;
+import java.io.IOException;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
 
 public class ConsoleUI {
 
     private final Scanner scanner;
-
     private final DisplayHelper displayHelper;
     private final TableDisplay tableDisplay;
 
@@ -90,7 +91,7 @@ public class ConsoleUI {
             switch (choice) {
 
                 case 1:
-                    viewAllIncidents();
+                    displayReporterMenu();
                     break;
 
                 case 2:
@@ -115,11 +116,12 @@ public class ConsoleUI {
         }
     }
 
-    // role - reporter
     private void displayReporterMenu() {
+
         boolean back = false;
 
         while (!back) {
+
             String[] options = {
                     "Report a Wildlife Incident",
                     "View Reported Incidents",
@@ -153,7 +155,6 @@ public class ConsoleUI {
         }
     }
 
-    // Role - Rescue Coordinator
     private void displayCoordinatorMenu() {
 
         boolean back = false;
@@ -179,15 +180,18 @@ public class ConsoleUI {
             switch (choice) {
 
                 case 1:
-                    System.out.println("\nViewing incidents will be implemented.");
+                    viewAllIncidents();
+                    waitForEnter();
                     break;
 
                 case 2:
                     searchIncident();
+                    waitForEnter();
                     break;
 
                 case 3:
                     assessIncidentPriority();
+                    waitForEnter();
                     break;
 
                 case 4:
@@ -211,7 +215,8 @@ public class ConsoleUI {
                     break;
 
                 case 8:
-                    System.out.println("\nReport generation will be implemented.");
+                    generateRescueReports();
+                    waitForEnter();
                     break;
 
                 case 9:
@@ -220,17 +225,11 @@ public class ConsoleUI {
 
                 default:
                     displayHelper.displayMessage("Invalid choice. Please try again.");
-            }
-
-            if (choice >= 1 && choice <= 8) {
-                waitForEnter();
-            } else if (choice < 1 || choice > 9) {
-                waitForEnter();
+                    waitForEnter();
             }
         }
     }
 
-    // Role - Rescue Team Member
     private void displayRescueTeamMemberMenu() {
 
         boolean back = false;
@@ -251,17 +250,17 @@ public class ConsoleUI {
             switch (choice) {
 
                 case 1:
-                    System.out.println("\nAssigned incidents will be displayed here.");
+                    viewAssignedIncidents();
                     waitForEnter();
                     break;
 
                 case 2:
-                    System.out.println("\nIncident details will be displayed here.");
+                    viewTeamIncidentDetails();
                     waitForEnter();
                     break;
 
                 case 3:
-                    System.out.println("\nRescue status updating will be implemented.");
+                    updateTeamRescueStatus();
                     waitForEnter();
                     break;
 
@@ -278,12 +277,11 @@ public class ConsoleUI {
 
     private void reportNewIncident() {
 
-        System.out.println("\n========== REPORT NEW INCIDENT ==========");
+        displayHelper.displayHeading("REPORT NEW INCIDENT");
 
         try {
 
-            // Animal info
-            System.out.println("\n--- Animal Information ---");
+            System.out.println("\nAnimal Information");
 
             System.out.print("Enter animal type (Bird/Mammal/Reptile/Aquatic Animal): ");
             String animalType = scanner.nextLine().trim();
@@ -303,9 +301,7 @@ public class ConsoleUI {
             System.out.print("Enter number of animals: ");
             String numberOfAnimals = scanner.nextLine().trim();
 
-
-            // Incident info
-            System.out.println("\n--- Incident Information ---");
+            System.out.println("\nIncident Information");
 
             System.out.print("Enter incident location: ");
             String location = scanner.nextLine().trim();
@@ -316,9 +312,7 @@ public class ConsoleUI {
             System.out.print("Enter special requirements (separate multiple items with |, or press Enter if none): ");
             String requirementsInput = scanner.nextLine().trim();
 
-
-            // Reporter info
-            System.out.println("\n--- Reporter Information ---");
+            System.out.println("\nReporter Information");
 
             System.out.print("Enter your name: ");
             String reporterName = scanner.nextLine().trim();
@@ -326,19 +320,15 @@ public class ConsoleUI {
             System.out.print("Enter your contact number: ");
             String reporterContact = scanner.nextLine().trim();
 
+            Parser parser = new Parser();
 
-            // Validate animal info
-            parser.Parser parser = new parser.Parser();
-
-            model.Animal animal = parser.parseAnimal(
+            Animal animal = parser.parseAnimal(
                     animalType,
                     animalCategory,
                     condition,
                     numberOfAnimals
             );
 
-
-            // Validate immediate danger
             boolean immediateDanger;
 
             if (dangerInput.equalsIgnoreCase("Yes")) {
@@ -351,22 +341,18 @@ public class ConsoleUI {
                 );
             }
 
-            //Create reporter
-            model.User reporter = new model.User(
+            User reporter = new User(
                     reporterName,
                     reporterContact
             );
 
-            // Generate incident ID
             String incidentId = incidentManager.generateIncidentId();
 
-            // Convert special requirements into a list
             List<String> specialRequirements = new ArrayList<>(
-                    new parser.Parser().parseList(requirementsInput)
+                    parser.parseList(requirementsInput)
             );
 
-            // Create rescue incident
-            model.RescueIncident incident = new model.RescueIncident(
+            RescueIncident incident = new RescueIncident(
                     incidentId,
                     animal,
                     location,
@@ -376,7 +362,6 @@ public class ConsoleUI {
                     null
             );
 
-            // Save incident
             incidentManager.addIncident(incident);
 
             System.out.println("\nIncident successfully reported!");
@@ -387,24 +372,22 @@ public class ConsoleUI {
 
             System.out.println("\nInvalid incident information: " + e.getMessage());
 
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
 
             System.out.println("\nUnable to save the incident: " + e.getMessage());
-
         }
     }
 
-    // Displays incidents reports
     private void viewReportedIncidents() {
 
-        System.out.println("\n========== VIEW REPORTED INCIDENTS ==========");
+        displayHelper.displayHeading("VIEW REPORTED INCIDENTS");
 
         System.out.print("Enter your contact number: ");
         String contactNumber = scanner.nextLine().trim();
 
-        List<model.RescueIncident> reportedIncidents = new ArrayList<>();
+        List<RescueIncident> reportedIncidents = new ArrayList<>();
 
-        for (model.RescueIncident incident : incidentManager.getAllIncidents()) {
+        for (RescueIncident incident : incidentManager.getAllIncidents()) {
 
             if (incident.getReporter().getContactNumber()
                     .equalsIgnoreCase(contactNumber)) {
@@ -428,7 +411,7 @@ public class ConsoleUI {
 
         List<String[]> rows = new ArrayList<>();
 
-        for (model.RescueIncident incident : reportedIncidents) {
+        for (RescueIncident incident : reportedIncidents) {
 
             String[] row = {
                     incident.getIncidentId(),
@@ -441,16 +424,14 @@ public class ConsoleUI {
             rows.add(row);
         }
 
-        System.out.println("\nYour Reported Incidents:");
         tableDisplay.displayTable(headers, rows);
     }
 
     private void viewAllIncidents() {
 
-        System.out.println("\n========== ALL WILDLIFE INCIDENTS ==========");
+        displayHelper.displayHeading("ALL WILDLIFE INCIDENTS");
 
-        List<model.RescueIncident> incidents =
-                incidentManager.getAllIncidents();
+        List<RescueIncident> incidents = incidentManager.getAllIncidents();
 
         if (incidents.isEmpty()) {
             System.out.println("\nNo incidents have been reported yet.");
@@ -467,7 +448,7 @@ public class ConsoleUI {
 
         List<String[]> rows = new ArrayList<>();
 
-        for (model.RescueIncident incident : incidents) {
+        for (RescueIncident incident : incidents) {
 
             String[] row = {
                     incident.getIncidentId(),
@@ -483,21 +464,28 @@ public class ConsoleUI {
         tableDisplay.displayTable(headers, rows);
     }
 
-    // Searches for incident
     private void searchIncident() {
-        System.out.println("\n========== SEARCH INCIDENT ==========");
+
+        displayHelper.displayHeading("SEARCH INCIDENT");
 
         System.out.print("Enter Incident ID: ");
         String incidentId = scanner.nextLine().trim();
 
-        model.RescueIncident incident =
+        RescueIncident incident =
                 incidentManager.findIncidentById(incidentId);
 
         if (incident == null) {
             System.out.println("\nNo incident found with ID: " + incidentId);
             return;
         }
-        System.out.println("\nIncident Details");
+
+        displayIncidentDetails(incident);
+    }
+
+    private void displayIncidentDetails(RescueIncident incident) {
+
+        displayHelper.displayHeading("INCIDENT DETAILS");
+
         displayHelper.displaySeparator();
 
         System.out.println("Incident ID       : " + incident.getIncidentId());
@@ -508,36 +496,48 @@ public class ConsoleUI {
         System.out.println("Immediate Danger  : " + incident.isImmediateDanger());
         System.out.println("Priority          : " + incident.getPriority());
         System.out.println("Status            : " + incident.getStatus());
-        System.out.println("Assigned Team     : " + incident.getAssignedTeamId());
+
+        if (incident.getAssignedTeamId() == null) {
+            System.out.println("Assigned Team     : Not assigned");
+        } else {
+            System.out.println("Assigned Team     : " + incident.getAssignedTeamId());
+        }
+
+        System.out.println("Special Requirements: "
+                + String.join(", ", incident.getSpecialRequirements()));
 
         displayHelper.displaySeparator();
     }
 
     private void assessIncidentPriority() {
-        System.out.println("\n========== ASSESS INCIDENT PRIORITY ==========");
+
+        displayHelper.displayHeading("ASSESS INCIDENT PRIORITY");
 
         System.out.print("Enter Incident ID: ");
         String incidentId = scanner.nextLine().trim();
 
         try {
-            model.IncidentPriority priority =
+
+            IncidentPriority priority =
                     incidentManager.assessIncidentPriority(incidentId);
+
             System.out.println("\nIncident priority successfully assessed.");
             System.out.println("Incident ID : " + incidentId);
             System.out.println("Priority    : " + priority);
 
         } catch (IllegalArgumentException e) {
+
             System.out.println("\nUnable to assess priority: " + e.getMessage());
 
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
+
             System.out.println("\nUnable to save priority: " + e.getMessage());
         }
     }
 
-    // Registers a new rescue team
     private void registerRescueTeam() {
 
-        System.out.println("\n========== REGISTER RESCUE TEAM ==========");
+        displayHelper.displayHeading("REGISTER RESCUE TEAM");
 
         System.out.print("Enter Team ID: ");
         String teamId = scanner.nextLine().trim();
@@ -555,19 +555,14 @@ public class ConsoleUI {
         String equipmentInput = scanner.nextLine();
 
         System.out.print("Enter Maximum Simultaneous Incidents: ");
-        int maxIncidents;
 
         try {
-            maxIncidents = Integer.parseInt(scanner.nextLine().trim());
 
-            List<String> supportedAnimalTypes =
-                    parseListInput(animalTypesInput);
+            int maxIncidents = Integer.parseInt(scanner.nextLine().trim());
 
-            List<String> rescueSkills =
-                    parseListInput(rescueSkillsInput);
-
-            List<String> availableEquipment =
-                    parseListInput(equipmentInput);
+            List<String> supportedAnimalTypes = parseListInput(animalTypesInput);
+            List<String> rescueSkills = parseListInput(rescueSkillsInput);
+            List<String> availableEquipment = parseListInput(equipmentInput);
 
             RescueTeam team = new RescueTeam(
                     teamId,
@@ -593,16 +588,15 @@ public class ConsoleUI {
 
             System.out.println("\nUnable to register team: " + e.getMessage());
 
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
 
             System.out.println("\nUnable to save rescue team: " + e.getMessage());
         }
     }
 
-
     private void findSuitableRescueTeams() {
 
-        System.out.println("\n========== FIND SUITABLE RESCUE TEAMS ==========");
+        displayHelper.displayHeading("FIND SUITABLE RESCUE TEAMS");
 
         System.out.print("Enter Incident ID: ");
         String incidentId = scanner.nextLine().trim();
@@ -638,9 +632,10 @@ public class ConsoleUI {
                         String.join(", ", team.getAvailableEquipment()),
                         team.getStatus().toString()
                 };
+
                 rows.add(row);
             }
-            System.out.println("\nSuitable Rescue Teams:");
+
             tableDisplay.displayTable(headers, rows);
 
         } catch (IllegalArgumentException e) {
@@ -655,7 +650,7 @@ public class ConsoleUI {
 
     private void assignRescueTeam() {
 
-        System.out.println("\n========== ASSIGN RESCUE TEAM ==========");
+        displayHelper.displayHeading("ASSIGN RESCUE TEAM");
 
         System.out.print("Enter Incident ID: ");
         String incidentId = scanner.nextLine().trim();
@@ -669,8 +664,6 @@ public class ConsoleUI {
                 System.out.println("\nNo suitable rescue teams are available.");
                 return;
             }
-
-            System.out.println("\nSuitable Rescue Teams:");
 
             String[] headers = {
                     "Team ID",
@@ -689,6 +682,7 @@ public class ConsoleUI {
                         team.getStatus().toString(),
                         String.valueOf(team.getCurrentWorkload())
                 };
+
                 rows.add(row);
             }
 
@@ -704,24 +698,27 @@ public class ConsoleUI {
             System.out.println("Team ID     : " + teamId);
 
         } catch (IllegalArgumentException e) {
+
             System.out.println("\nUnable to assign rescue team: " + e.getMessage());
 
-        } catch (IllegalStateException e){
+        } catch (IllegalStateException e) {
+
             System.out.println("\nUnable to assign rescue team: " + e.getMessage());
 
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
+
             System.out.println("\nUnable to save assignment: " + e.getMessage());
         }
     }
 
     private void updateIncidentStatus() {
 
-        System.out.println("\n========== UPDATE INCIDENT STATUS ==========");
+        displayHelper.displayHeading("UPDATE INCIDENT STATUS");
 
         System.out.print("Enter Incident ID: ");
         String incidentId = scanner.nextLine().trim();
 
-        model.RescueIncident incident =
+        RescueIncident incident =
                 incidentManager.findIncidentById(incidentId);
 
         if (incident == null) {
@@ -752,10 +749,7 @@ public class ConsoleUI {
 
         try {
 
-            incidentManager.updateIncidentStatus(
-                    incidentId,
-                    newStatus
-            );
+            incidentManager.updateIncidentStatus(incidentId, newStatus);
 
             System.out.println("\nIncident status successfully updated.");
             System.out.println("Incident ID : " + incidentId);
@@ -769,13 +763,195 @@ public class ConsoleUI {
 
             System.out.println("\nUnable to update status: " + e.getMessage());
 
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
 
             System.out.println("\nUnable to save status update: " + e.getMessage());
         }
     }
 
-    //Convert input into list
+    private void generateRescueReports() {
+
+        try {
+
+            reportGenerator.generateReports(
+                    incidentManager.getAllIncidents()
+            );
+
+            displayHelper.displayMessage(
+                    "Rescue reports generated successfully."
+            );
+
+            displayHelper.displayMessage(
+                    "Reports saved in the 'reports' folder."
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            displayHelper.displayMessage(
+                    "Unable to generate reports: " + e.getMessage()
+            );
+
+        } catch (IOException e) {
+
+            displayHelper.displayMessage(
+                    "Error saving reports: " + e.getMessage()
+            );
+        }
+    }
+
+    private void viewAssignedIncidents() {
+
+        displayHelper.displayHeading("VIEW ASSIGNED INCIDENTS");
+
+        System.out.print("Enter your Rescue Team ID: ");
+        String teamId = scanner.nextLine().trim();
+
+        try {
+
+            List<RescueIncident> assignedIncidents =
+                    incidentManager.getIncidentsByTeamId(teamId);
+
+            if (assignedIncidents.isEmpty()) {
+                System.out.println("\nNo incidents are currently assigned to this team.");
+                return;
+            }
+
+            String[] headers = {
+                    "Incident ID",
+                    "Animal Type",
+                    "Location",
+                    "Priority",
+                    "Status"
+            };
+
+            List<String[]> rows = new ArrayList<>();
+
+            for (RescueIncident incident : assignedIncidents) {
+
+                String[] row = {
+                        incident.getIncidentId(),
+                        incident.getAnimal().getAnimalType(),
+                        incident.getLocation(),
+                        incident.getPriority().toString(),
+                        incident.getStatus().toString()
+                };
+
+                rows.add(row);
+            }
+
+            tableDisplay.displayTable(headers, rows);
+
+        } catch (IllegalArgumentException e) {
+
+            displayHelper.displayMessage(
+                    "Unable to retrieve incidents: " + e.getMessage()
+            );
+        }
+    }
+
+    private void viewTeamIncidentDetails() {
+
+        displayHelper.displayHeading("VIEW INCIDENT DETAILS");
+
+        System.out.print("Enter your Rescue Team ID: ");
+        String teamId = scanner.nextLine().trim();
+
+        System.out.print("Enter Incident ID: ");
+        String incidentId = scanner.nextLine().trim();
+
+        try {
+
+            RescueIncident incident =
+                    incidentManager.findIncidentById(incidentId);
+
+            if (incident == null) {
+                System.out.println("\nIncident not found.");
+                return;
+            }
+
+            if (incident.getAssignedTeamId() == null
+                    || !incident.getAssignedTeamId().equalsIgnoreCase(teamId)) {
+
+                System.out.println("\nThis incident is not assigned to your team.");
+                return;
+            }
+
+            displayIncidentDetails(incident);
+
+        } catch (IllegalArgumentException e) {
+
+            System.out.println("\nUnable to retrieve incident: " + e.getMessage());
+        }
+    }
+
+    private void updateTeamRescueStatus() {
+
+        displayHelper.displayHeading("UPDATE RESCUE STATUS");
+
+        System.out.print("Enter your Rescue Team ID: ");
+        String teamId = scanner.nextLine().trim();
+
+        System.out.print("Enter Incident ID: ");
+        String incidentId = scanner.nextLine().trim();
+
+        RescueIncident incident =
+                incidentManager.findIncidentById(incidentId);
+
+        if (incident == null) {
+            System.out.println("\nIncident not found.");
+            return;
+        }
+
+        if (incident.getAssignedTeamId() == null
+                || !incident.getAssignedTeamId().equalsIgnoreCase(teamId)) {
+
+            System.out.println("\nThis incident is not assigned to your team.");
+            return;
+        }
+
+        System.out.println("\nCurrent Status: " + incident.getStatus());
+
+        System.out.println("\nAvailable Status Updates:");
+        System.out.println("[1] IN_PROGRESS");
+        System.out.println("[2] COMPLETED");
+
+        System.out.print("\nSelect new status: ");
+
+        int choice = readChoice();
+
+        IncidentStatus newStatus;
+
+        if (choice == 1) {
+            newStatus = IncidentStatus.IN_PROGRESS;
+        } else if (choice == 2) {
+            newStatus = IncidentStatus.COMPLETED;
+        } else {
+            System.out.println("\nInvalid status selection.");
+            return;
+        }
+
+        try {
+
+            incidentManager.updateIncidentStatus(incidentId, newStatus);
+
+            System.out.println("\nRescue status successfully updated.");
+            System.out.println("Incident ID : " + incidentId);
+            System.out.println("New Status  : " + newStatus);
+
+        } catch (IllegalArgumentException e) {
+
+            System.out.println("\nUnable to update status: " + e.getMessage());
+
+        } catch (IllegalStateException e) {
+
+            System.out.println("\nUnable to update status: " + e.getMessage());
+
+        } catch (IOException e) {
+
+            System.out.println("\nUnable to save status update: " + e.getMessage());
+        }
+    }
+
     private List<String> parseListInput(String input) {
 
         List<String> values = new ArrayList<>();
@@ -783,12 +959,14 @@ public class ConsoleUI {
         String[] items = input.split(",");
 
         for (String item : items) {
+
             String value = item.trim();
 
             if (!value.isEmpty()) {
                 values.add(value);
             }
         }
+
         return values;
     }
 
@@ -810,17 +988,19 @@ public class ConsoleUI {
     }
 
     private void waitForEnter() {
-        System.out.println("\nPress ENTER to try again...");
+
+        System.out.println("\nPress ENTER to continue...");
         scanner.nextLine();
     }
 
-    //validates a menu choice
     private int readChoice() {
+
         try {
-            int choice = Integer.parseInt(scanner.nextLine().trim());
-            return choice;
+
+            return Integer.parseInt(scanner.nextLine().trim());
 
         } catch (NumberFormatException e) {
+
             return -1;
         }
     }

@@ -8,7 +8,6 @@ import model.IncidentStatus;
 import model.Mammal;
 import model.OrganisationStaff;
 import model.Reptile;
-import model.RescueCoordinator;
 import model.RescueTeam;
 import model.RescueIncident;
 import model.User;
@@ -52,7 +51,6 @@ public class IncidentManager {
         this.rescueTeamManager = rescueTeamManager;
     }
 
-    // Load incidents from csv
     public void loadIncidents() throws IOException {
 
         incidents.clear();
@@ -76,7 +74,6 @@ public class IncidentManager {
         return new ArrayList<>(incidents);
     }
 
-    // Incident finder
     public RescueIncident findIncidentById(String incidentId) {
 
         if (incidentId == null || incidentId.trim().isEmpty()) {
@@ -88,11 +85,12 @@ public class IncidentManager {
                 return incident;
             }
         }
+
         return null;
     }
 
-    // Generate the incident ID
     public String generateIncidentId() {
+
         int nextNumber = 1;
 
         while (true) {
@@ -101,11 +99,11 @@ public class IncidentManager {
             if (findIncidentById(incidentId) == null) {
                 return incidentId;
             }
+
             nextNumber++;
         }
     }
 
-    // Add incident
     public void addIncident(RescueIncident incident) throws IOException {
 
         if (incident == null) {
@@ -117,6 +115,7 @@ public class IncidentManager {
                     "An incident with this ID already exists."
             );
         }
+
         incidents.add(incident);
 
         try {
@@ -127,7 +126,6 @@ public class IncidentManager {
         }
     }
 
-    // Assess incident priority
     public IncidentPriority assessIncidentPriority(String incidentId) throws IOException {
 
         RescueIncident incident = findIncidentById(incidentId);
@@ -136,23 +134,26 @@ public class IncidentManager {
             throw new IllegalArgumentException("Incident not found.");
         }
 
+        IncidentPriority previousPriority = incident.getPriority();
+
         priorityCalculator.assessIncident(incident);
 
         try {
             saveIncidents();
         } catch (IOException e) {
-            incident.setPriority(IncidentPriority.UNASSESSED);
+            incident.setPriority(previousPriority);
             throw e;
         }
 
         return incident.getPriority();
     }
 
-    //find suitable rescue teams
     public List<RescueTeam> findSuitableTeams(String incidentId) {
 
         if (rescueTeamManager == null) {
-            throw new IllegalStateException("RescueTeamManager has not been initialised.");
+            throw new IllegalStateException(
+                    "RescueTeamManager has not been initialised."
+            );
         }
 
         RescueIncident incident = findIncidentById(incidentId);
@@ -167,7 +168,6 @@ public class IncidentManager {
         );
     }
 
-    // Assign a suitable rescue team
     public void assignRescueTeam(String incidentId, String teamId) throws IOException {
 
         if (rescueTeamManager == null) {
@@ -190,9 +190,7 @@ public class IncidentManager {
 
         List<RescueTeam> suitableTeams = findSuitableTeams(incidentId);
 
-        RescueTeam selectedTeam = null;
-
-        selectedTeam = SearchUtil.binarySearchRescueTeamById(
+        RescueTeam selectedTeam = SearchUtil.binarySearchRescueTeamById(
                 suitableTeams,
                 teamId
         );
@@ -226,6 +224,26 @@ public class IncidentManager {
 
             throw e;
         }
+    }
+
+    public List<RescueIncident> getIncidentsByTeamId(String teamId) {
+
+        if (teamId == null || teamId.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Team ID cannot be empty."
+            );
+        }
+
+        List<RescueIncident> assignedIncidents = new ArrayList<>();
+
+        for (RescueIncident incident : incidents) {
+            if (incident.getAssignedTeamId() != null
+                    && incident.getAssignedTeamId().equalsIgnoreCase(teamId.trim())) {
+                assignedIncidents.add(incident);
+            }
+        }
+
+        return assignedIncidents;
     }
 
     public void updateIncidentStatus(
@@ -323,6 +341,7 @@ public class IncidentManager {
                     assignedTeam.setStatus(TeamStatus.AVAILABLE);
                 }
             }
+
             saveIncidents();
 
             if (assignedTeam != null) {
@@ -330,17 +349,18 @@ public class IncidentManager {
             }
 
         } catch (IOException | RuntimeException e) {
+
             incident.setStatus(previousStatus);
 
             if (assignedTeam != null) {
                 assignedTeam.setCurrentWorkload(previousWorkload);
                 assignedTeam.setStatus(previousTeamStatus);
             }
+
             throw e;
         }
     }
 
-    // Save incident
     public void saveIncidents() throws IOException {
 
         List<String[]> rows = new ArrayList<>();
@@ -415,6 +435,7 @@ public class IncidentManager {
 
             rows.add(row);
         }
+
         csvFileManager.saveIncidentRows(rows);
     }
 }
