@@ -186,4 +186,98 @@ class RescueTeamManagerTest {
         );
     }
 
+    //Saving a rescue team
+    @Test
+    void testSaveTeamToCsv() throws IOException {
+
+        RescueTeam team = new RescueTeam(
+                "TEAM002",
+                "Bird Rescue Team",
+                List.of(),
+                List.of("Bird"),
+                List.of("Animal Rescue"),
+                List.of("First Aid Kit"),
+                3
+        );
+        rescueTeamManager.addTeam(team);
+
+        List<String[]> rows = csvFileManager.readRescueTeamRows();
+
+        assertEquals(1, rows.size());
+        assertEquals("TEAM002", rows.get(0)[0]);
+        assertEquals("Bird Rescue Team", rows.get(0)[1]);
+    }
+
+
+    //Loading form saved files
+
+    @Test
+    void testLoadTeamsAndMembersFromCsv() throws IOException {
+
+        RescueTeam team = new RescueTeam(
+                "TEAM003",
+                "Wildlife Rescue Team",
+                List.of(),
+                List.of("Bird", "Mammal"),
+                List.of("Animal Rescue"),
+                List.of("First Aid Kit"),
+                3
+        );
+
+        rescueTeamManager.addTeam(team);
+
+        RescueTeamMember member = new RescueTeamMember(
+                "STAFF003",
+                "Alex Smith",
+                "0771234567"
+        );
+
+        rescueTeamManager.addTeamMember("TEAM003", member);
+
+        RescueTeamManager newManager = new RescueTeamManager(
+                csvFileManager,
+                parser
+        );
+
+        newManager.loadTeams();
+
+        RescueTeam loadedTeam =
+                newManager.findTeamById("TEAM003");
+
+        assertNotNull(loadedTeam);
+        assertEquals("Wildlife Rescue Team", loadedTeam.getTeamName());
+
+        assertEquals(1, loadedTeam.getTeamMembers().size());
+
+        assertEquals(
+                "STAFF003",
+                loadedTeam.getTeamMembers().get(0).getStaffId()
+        );
+
+        assertNotNull(newManager.findMemberById("STAFF003"));
+    }
+
+    //team finding by search
+    @Test
+    void testFindTeamById() throws IOException {
+
+        RescueTeam team = new RescueTeam(
+                "TEAM004",
+                "Wildlife Rescue Team",
+                List.of(),
+                List.of("Bird", "Mammal"),
+                List.of("Animal Rescue"),
+                List.of("First Aid Kit"),
+                3
+        );
+
+        rescueTeamManager.addTeam(team);
+
+        RescueTeam foundTeam =
+                rescueTeamManager.findTeamById("TEAM004");
+
+        assertNotNull(foundTeam);
+        assertEquals("TEAM004", foundTeam.getTeamId());
+        assertEquals("Wildlife Rescue Team", foundTeam.getTeamName());
+    }
 }
