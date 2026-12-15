@@ -1,10 +1,7 @@
 package service;
 
 import data.CSVFileManager;
-import model.Bird;
-import model.RescueCoordinator;
-import model.RescueIncident;
-import model.User;
+import model.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -57,6 +54,21 @@ class IncidentManagerTest {
                 new ArrayList<>(),
                 reporter,
                 coordinator
+        );
+
+
+
+    }
+
+    private RescueTeam createRescueTeam(String teamId) {
+        return new RescueTeam(
+                teamId,
+                "Wildlife Rescue Team",
+                new ArrayList<>(),
+                List.of("Bird", "Mammal"),
+                List.of("Animal Rescue"),
+                List.of("First Aid Kit"),
+                3
         );
     }
 
@@ -149,4 +161,27 @@ class IncidentManagerTest {
 
         assertEquals(2, incidentManager.getAllIncidents().size());
     }
+
+    @Test
+    void testFindSuitableTeams() throws IOException {
+        RescueTeamManager rescueTeamManager =
+                new RescueTeamManager(csvFileManager, parser);
+
+        RescueTeam team = createRescueTeam("TEAM001");
+        rescueTeamManager.addTeam(team);
+
+        incidentManager = new IncidentManager(
+                csvFileManager, parser, rescueTeamManager
+        );
+
+        RescueIncident incident = createIncident("INC001");
+        incidentManager.addIncident(incident);
+
+        List<RescueTeam> suitableTeams =
+                incidentManager.findSuitableTeams("INC001");
+
+        assertEquals(1, suitableTeams.size());
+        assertEquals("TEAM001", suitableTeams.get(0).getTeamId());
+    }
+
 }
