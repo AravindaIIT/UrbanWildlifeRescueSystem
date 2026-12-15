@@ -119,18 +119,16 @@ public class ConsoleUI {
 
     // role - reporter
     private void displayReporterMenu() {
-
         boolean back = false;
 
         while (!back) {
+            String[] options = {
+                    "Report a Wildlife Incident",
+                    "View Reported Incidents",
+                    "Back to Main Menu"
+            };
 
-            displayHelper.displayHeading("REPORTER MENU");
-            System.out.println("1. Report a Wildlife Incident");
-            System.out.println("2. View Reported Incidents");
-            System.out.println("3. Back to Main Menu");
-            System.out.println();
-
-            System.out.print("Enter your choice: ");
+            displayMenu("REPORTER MENU", options);
 
             int choice = readChoice();
 
@@ -138,10 +136,12 @@ public class ConsoleUI {
 
                 case 1:
                     reportNewIncident();
+                    waitForEnter();
                     break;
 
                 case 2:
-                    System.out.println("Viewing incidents will be implemented.");
+                    System.out.println("\nViewing incidents will be implemented.");
+                    waitForEnter();
                     break;
 
                 case 3:
@@ -149,7 +149,7 @@ public class ConsoleUI {
                     break;
 
                 default:
-                    displayHelper.displayMessage("Invalid choice.");
+                    displayHelper.displayMessage("Invalid choice. Please try again.");
                     waitForEnter();
             }
         }
@@ -162,54 +162,54 @@ public class ConsoleUI {
 
         while (!back) {
 
-            System.out.println("RESCUE COORDINATOR MENU");
-            System.out.println("1. View All Incidents");
-            System.out.println("2. Search for an Incident");
-            System.out.println("3. Assess Incident Priority");
-            System.out.println("4. Register Rescue Team");
-            System.out.println("5. Find Suitable Rescue Teams");
-            System.out.println("6. Assign Rescue Team");
-            System.out.println("7. Update Incident Status");
-            System.out.println("8. Generate Rescue Reports");
-            System.out.println("9. Back to Main Menu");
-            System.out.println();
+            String[] options = {
+                    "View All Incidents",
+                    "Search for an Incident",
+                    "Assess Incident Priority",
+                    "Register Rescue Team",
+                    "Find Suitable Rescue Teams",
+                    "Assign Rescue Team",
+                    "Update Incident Status",
+                    "Generate Rescue Reports",
+                    "Back to Main Menu"
+            };
 
-            System.out.print("Enter your choice: ");
+            displayMenu("RESCUE COORDINATOR MENU", options);
 
             int choice = readChoice();
 
             switch (choice) {
 
                 case 1:
-                    System.out.println("Viewing incidents will be implemented.");
+                    System.out.println("\nViewing incidents will be implemented.");
                     break;
 
                 case 2:
-                    System.out.println("Incident searching will be implemented.");
+                    System.out.println("\nIncident searching will be implemented.");
                     break;
 
                 case 3:
-                    System.out.println("Priority assessment will be implemented.");
+                    System.out.println("\nPriority assessment will be implemented.");
                     break;
 
                 case 4:
-                    System.out.println("Team registration will be implemented.");
+                    System.out.println("\nTeam registration will be implemented.");
                     break;
 
                 case 5:
-                    System.out.println("Team matching will be implemented.");
+                    System.out.println("\nTeam matching will be implemented.");
                     break;
 
                 case 6:
-                    System.out.println("Team assignment will be implemented.");
+                    System.out.println("\nTeam assignment will be implemented.");
                     break;
 
                 case 7:
-                    System.out.println("Status updating will be implemented.");
+                    System.out.println("\nStatus updating will be implemented.");
                     break;
 
                 case 8:
-                    System.out.println("Report generation will be implemented.");
+                    System.out.println("\nReport generation will be implemented.");
                     break;
 
                 case 9:
@@ -217,8 +217,13 @@ public class ConsoleUI {
                     break;
 
                 default:
-                    displayHelper.displayMessage("Invalid choice.");
-                    waitForEnter();
+                    displayHelper.displayMessage("Invalid choice. Please try again.");
+            }
+
+            if (choice >= 1 && choice <= 8) {
+                waitForEnter();
+            } else if (choice < 1 || choice > 9) {
+                waitForEnter();
             }
         }
     }
@@ -230,29 +235,32 @@ public class ConsoleUI {
 
         while (!back) {
 
-            System.out.println("RESCUE TEAM MEMBER MENU");
-            System.out.println("1. View Assigned Incidents");
-            System.out.println("2. View Incident Details");
-            System.out.println("3. Update Rescue Status");
-            System.out.println("4. Back to Main Menu");
-            System.out.println();
+            String[] options = {
+                    "View Assigned Incidents",
+                    "View Incident Details",
+                    "Update Rescue Status",
+                    "Back to Main Menu"
+            };
 
-            System.out.print("Enter your choice: ");
+            displayMenu("RESCUE TEAM MEMBER MENU", options);
 
             int choice = readChoice();
 
             switch (choice) {
 
                 case 1:
-                    System.out.println("Assigned incidents will be displayed here.");
+                    System.out.println("\nAssigned incidents will be displayed here.");
+                    waitForEnter();
                     break;
 
                 case 2:
-                    System.out.println("Incident details will be displayed here.");
+                    System.out.println("\nIncident details will be displayed here.");
+                    waitForEnter();
                     break;
 
                 case 3:
-                    System.out.println("Rescue status updating will be implemented.");
+                    System.out.println("\nRescue status updating will be implemented.");
+                    waitForEnter();
                     break;
 
                 case 4:
@@ -260,7 +268,7 @@ public class ConsoleUI {
                     break;
 
                 default:
-                    displayHelper.displayMessage("Invalid choice.");
+                    displayHelper.displayMessage("Invalid choice. Please try again.");
                     waitForEnter();
             }
         }
@@ -382,6 +390,23 @@ public class ConsoleUI {
             System.out.println("\nUnable to save the incident: " + e.getMessage());
 
         }
+    }
+
+    private void displayMenu(String heading, String[] options) {
+
+        displayHelper.displayHeading(heading);
+
+        System.out.println();
+
+        for (int i = 0; i < options.length; i++) {
+
+            System.out.println("  [" + (i + 1) + "] " + options[i]);
+            System.out.println();
+        }
+
+        displayHelper.displaySeparator();
+
+        System.out.print("  Select an option: ");
     }
 
     private void waitForEnter() {
