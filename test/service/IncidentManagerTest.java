@@ -184,4 +184,121 @@ class IncidentManagerTest {
         assertEquals("TEAM001", suitableTeams.get(0).getTeamId());
     }
 
+
+    @Test
+    void testUpdateIncidentStatusToInProgress() throws IOException {
+
+        RescueIncident incident = createIncident("INC001");
+        incident.setStatus(IncidentStatus.ASSIGNED);
+
+        incidentManager.addIncident(incident);
+
+        incidentManager.updateIncidentStatus(
+                "INC001",
+                IncidentStatus.IN_PROGRESS
+        );
+
+        assertEquals(
+                IncidentStatus.IN_PROGRESS,
+                incidentManager.findIncidentById("INC001").getStatus()
+        );
+    }
+
+    @Test
+    void testUpdateIncidentStatusToCompleted() throws IOException {
+
+        RescueIncident incident = createIncident("INC001");
+        incident.setStatus(IncidentStatus.IN_PROGRESS);
+
+        incidentManager.addIncident(incident);
+
+        incidentManager.updateIncidentStatus(
+                "INC001",
+                IncidentStatus.COMPLETED
+        );
+
+        assertEquals(
+                IncidentStatus.COMPLETED,
+                incidentManager.findIncidentById("INC001").getStatus()
+        );
+    }
+
+    @Test
+    void testUpdateIncidentStatusWithInvalidIncidentId() {
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> incidentManager.updateIncidentStatus(
+                        "INC999",
+                        IncidentStatus.IN_PROGRESS
+                )
+        );
+
+        assertEquals("Incident not found.", exception.getMessage());
+    }
+
+    @Test
+    void testUpdateCompletedIncidentStatus() throws IOException {
+        RescueIncident incident = createIncident("INC001");
+        incident.setStatus(IncidentStatus.COMPLETED);
+
+        incidentManager.addIncident(incident);
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> incidentManager.updateIncidentStatus(
+                        "INC001",
+                        IncidentStatus.IN_PROGRESS
+                )
+        );
+
+        assertEquals(
+                IncidentStatus.COMPLETED,
+                incidentManager.findIncidentById("INC001").getStatus()
+        );
+    }
+
+    @Test
+    void testCompletingIncidentReleasesRescueTeam() throws IOException {
+
+        RescueTeamManager rescueTeamManager =
+                new RescueTeamManager(csvFileManager, parser);
+
+        RescueTeam team = createRescueTeam("TEAM001");
+        rescueTeamManager.addTeam(team);
+
+        incidentManager = new IncidentManager(
+                csvFileManager, parser, rescueTeamManager
+        );
+
+        RescueIncident incident = createIncident("INC001");
+        incidentManager.addIncident(incident);
+
+
+        incidentManager.assignRescueTeam("INC001", "TEAM001");
+
+        assertEquals(1, team.getCurrentWorkload());
+        assertEquals(TeamStatus.ASSIGNED, team.getStatus());
+
+
+        incidentManager.updateIncidentStatus(
+                "INC001",
+                IncidentStatus.IN_PROGRESS
+        );
+
+
+        incidentManager.updateIncidentStatus(
+                "INC001",
+                IncidentStatus.COMPLETED
+        );
+
+        assertEquals(0, team.getCurrentWorkload());
+        assertEquals(TeamStatus.AVAILABLE, team.getStatus());
+
+        assertEquals(
+                IncidentStatus.COMPLETED,
+                incidentManager.findIncidentById("INC001").getStatus()
+        );
+    }
+
 }

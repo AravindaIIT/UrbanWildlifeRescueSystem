@@ -228,6 +228,118 @@ public class IncidentManager {
         }
     }
 
+    public void updateIncidentStatus(
+            String incidentId,
+            IncidentStatus newStatus) throws IOException {
+
+        if (newStatus == null) {
+            throw new IllegalArgumentException(
+                    "Incident status cannot be null."
+            );
+        }
+
+        RescueIncident incident = findIncidentById(incidentId);
+
+        if (incident == null) {
+            throw new IllegalArgumentException("Incident not found.");
+        }
+
+        IncidentStatus previousStatus = incident.getStatus();
+
+        if (previousStatus == IncidentStatus.COMPLETED) {
+            throw new IllegalStateException(
+                    "Completed incidents cannot be updated."
+            );
+        }
+
+        if (newStatus == IncidentStatus.PENDING_ASSIGNMENT) {
+            throw new IllegalArgumentException(
+                    "An incident cannot be returned to pending assignment."
+            );
+        }
+
+        if (previousStatus == IncidentStatus.PENDING_ASSIGNMENT
+                && newStatus != IncidentStatus.ASSIGNED) {
+
+            throw new IllegalStateException(
+                    "A rescue team must be assigned before starting the rescue."
+            );
+        }
+
+        if (previousStatus == IncidentStatus.ASSIGNED
+                && newStatus != IncidentStatus.IN_PROGRESS
+                && newStatus != IncidentStatus.COMPLETED) {
+
+            throw new IllegalStateException(
+                    "An assigned incident can only move to IN_PROGRESS or COMPLETED."
+            );
+        }
+
+        if (previousStatus == IncidentStatus.IN_PROGRESS
+                && newStatus != IncidentStatus.COMPLETED) {
+
+            throw new IllegalStateException(
+                    "An incident in progress can only move to COMPLETED."
+            );
+        }
+
+        RescueTeam assignedTeam = null;
+        int previousWorkload = 0;
+        TeamStatus previousTeamStatus = null;
+
+        if (newStatus == IncidentStatus.COMPLETED
+                && incident.getAssignedTeamId() != null) {
+
+            if (rescueTeamManager == null) {
+                throw new IllegalStateException(
+                        "RescueTeamManager has not been initialised."
+                );
+            }
+
+            assignedTeam = rescueTeamManager.findTeamById(
+                    incident.getAssignedTeamId()
+            );
+
+            if (assignedTeam == null) {
+                throw new IllegalStateException(
+                        "Assigned rescue team could not be found."
+                );
+            }
+
+            previousWorkload = assignedTeam.getCurrentWorkload();
+            previousTeamStatus = assignedTeam.getStatus();
+        }
+
+        try {
+            incident.setStatus(newStatus);
+
+            if (assignedTeam != null) {
+
+                assignedTeam.setCurrentWorkload(
+                        Math.max(0, previousWorkload - 1)
+                );
+
+                if (assignedTeam.getCurrentWorkload() == 0) {
+                    assignedTeam.setStatus(TeamStatus.AVAILABLE);
+                }
+            }
+            saveIncidents();
+
+            if (assignedTeam != null) {
+                rescueTeamManager.saveTeams();
+            }
+
+        } catch (IOException | RuntimeException e) {
+            incident.setStatus(previousStatus);
+
+            if (assignedTeam != null) {
+                assignedTeam.setCurrentWorkload(previousWorkload);
+                assignedTeam.setStatus(previousTeamStatus);
+            }
+            throw e;
+        }
+    }
+
     // Save incident
     public void saveIncidents() throws IOException {
 

@@ -114,7 +114,6 @@ public class RescueTeam {
 
 
     // Setters
-
     public void setTeamName(String teamName) {
         if (teamName == null || teamName.trim().isEmpty()) {
             throw new IllegalArgumentException("Team name is required.");
@@ -163,7 +162,6 @@ public class RescueTeam {
 
 
     // Team member management
-
     public void addTeamMember(RescueTeamMember member) {
         if (member == null) {
             throw new IllegalArgumentException("Team member is required.");
@@ -178,7 +176,6 @@ public class RescueTeam {
 
 
     // Rescue skill management
-
     public void addRescueSkill(String skill) {
         if (skill == null || skill.trim().isEmpty()) {
             throw new IllegalArgumentException("Skill is required.");
@@ -189,7 +186,6 @@ public class RescueTeam {
 
 
     // Equipment management
-
     public void addEquipment(String equipment) {
         if (equipment == null || equipment.trim().isEmpty()) {
             throw new IllegalArgumentException("Equipment is required.");
@@ -200,7 +196,6 @@ public class RescueTeam {
 
 
     // Supported animal management
-
     public void addSupportedAnimalType(String animalType) {
         if (animalType == null || animalType.trim().isEmpty()) {
             throw new IllegalArgumentException("Animal type is required.");
