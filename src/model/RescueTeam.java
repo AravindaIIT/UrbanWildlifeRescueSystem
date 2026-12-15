@@ -8,73 +8,65 @@ public class RescueTeam {
     private final String teamId;
     private String teamName;
 
-    private List<RescueTeamMember> teamMembers;
-    private List<String> supportedAnimalTypes;
-    private List<String> rescueSkills;
-    private List<String> availableEquipment;
+    private final List<RescueTeamMember> teamMembers;
+    private final List<String> supportedAnimalTypes;
+    private final List<String> rescueSkills;
+    private final List<String> availableEquipment;
 
     private TeamStatus status;
     private int currentWorkload;
     private int maxSimultaneousIncidents;
 
+    public RescueTeam(String teamId, String teamName, List<RescueTeamMember> teamMembers, List<String> supportedAnimalTypes, List<String> rescueSkills, List<String> availableEquipment, int maxSimultaneousIncidents) {
 
-    public RescueTeam(
-            String teamId,
-            String teamName,
-            List<RescueTeamMember> teamMembers,
-            List<String> supportedAnimalTypes,
-            List<String> rescueSkills,
-            List<String> availableEquipment,
-            int maxSimultaneousIncidents) {
-
-        if (teamId == null || teamId.trim().isEmpty()) {
+        if (teamId == null || teamId.isBlank()) {
             throw new IllegalArgumentException("Team ID is required.");
         }
 
-        if (teamName == null || teamName.trim().isEmpty()) {
+        if (teamName == null || teamName.isBlank()) {
             throw new IllegalArgumentException("Team name is required.");
         }
 
         if (maxSimultaneousIncidents <= 0) {
-            throw new IllegalArgumentException(
-                    "Maximum simultaneous incidents must be greater than zero."
-            );
+            throw new IllegalArgumentException("Maximum simultaneous incidents must be greater than zero.");
         }
 
-        this.teamId = teamId;
-        this.teamName = teamName;
+        this.teamId = teamId.trim();
+        this.teamName = teamName.trim();
 
         this.teamMembers = new ArrayList<>();
-
-        if (teamMembers != null) {
-            this.teamMembers.addAll(teamMembers);
-        }
-
         this.supportedAnimalTypes = new ArrayList<>();
-
-        if (supportedAnimalTypes != null) {
-            this.supportedAnimalTypes.addAll(supportedAnimalTypes);
-        }
-
         this.rescueSkills = new ArrayList<>();
-
-        if (rescueSkills != null) {
-            this.rescueSkills.addAll(rescueSkills);
-        }
-
         this.availableEquipment = new ArrayList<>();
 
+        if (teamMembers != null) {
+            for (RescueTeamMember member : teamMembers) {
+                addTeamMember(member);
+            }
+        }
+
+        if (supportedAnimalTypes != null) {
+            for (String animalType : supportedAnimalTypes) {
+                addSupportedAnimalType(animalType);
+            }
+        }
+
+        if (rescueSkills != null) {
+            for (String skill : rescueSkills) {
+                addRescueSkill(skill);
+            }
+        }
+
         if (availableEquipment != null) {
-            this.availableEquipment.addAll(availableEquipment);
+            for (String equipment : availableEquipment) {
+                addEquipment(equipment);
+            }
         }
 
         this.status = TeamStatus.AVAILABLE;
         this.currentWorkload = 0;
         this.maxSimultaneousIncidents = maxSimultaneousIncidents;
     }
-
-
-    // Getters
 
     public String getTeamId() {
         return teamId;
@@ -112,14 +104,12 @@ public class RescueTeam {
         return maxSimultaneousIncidents;
     }
 
-
-    // Setters
     public void setTeamName(String teamName) {
-        if (teamName == null || teamName.trim().isEmpty()) {
+        if (teamName == null || teamName.isBlank()) {
             throw new IllegalArgumentException("Team name is required.");
         }
 
-        this.teamName = teamName;
+        this.teamName = teamName.trim();
     }
 
     public void setStatus(TeamStatus status) {
@@ -136,9 +126,7 @@ public class RescueTeam {
         }
 
         if (currentWorkload > maxSimultaneousIncidents) {
-            throw new IllegalArgumentException(
-                    "Workload cannot exceed the maximum simultaneous incidents."
-            );
+            throw new IllegalArgumentException("Workload cannot exceed the maximum simultaneous incidents.");
         }
 
         this.currentWorkload = currentWorkload;
@@ -146,20 +134,15 @@ public class RescueTeam {
 
     public void setMaxSimultaneousIncidents(int maxSimultaneousIncidents) {
         if (maxSimultaneousIncidents <= 0) {
-            throw new IllegalArgumentException(
-                    "Maximum simultaneous incidents must be greater than zero."
-            );
+            throw new IllegalArgumentException("Maximum simultaneous incidents must be greater than zero.");
         }
 
         if (maxSimultaneousIncidents < currentWorkload) {
-            throw new IllegalArgumentException(
-                    "Maximum incidents cannot be less than the current workload."
-            );
+            throw new IllegalArgumentException("Maximum incidents cannot be less than the current workload.");
         }
 
         this.maxSimultaneousIncidents = maxSimultaneousIncidents;
     }
-
 
     // Team member management
     public void addTeamMember(RescueTeamMember member) {
@@ -167,40 +150,53 @@ public class RescueTeam {
             throw new IllegalArgumentException("Team member is required.");
         }
 
-        teamMembers.add(member);
+        if (!teamMembers.contains(member)) {
+            teamMembers.add(member);
+        }
     }
 
     public void removeTeamMember(RescueTeamMember member) {
-        teamMembers.remove(member);
+        if (member != null) {
+            teamMembers.remove(member);
+        }
     }
-
 
     // Rescue skill management
     public void addRescueSkill(String skill) {
-        if (skill == null || skill.trim().isEmpty()) {
+        if (skill == null || skill.isBlank()) {
             throw new IllegalArgumentException("Skill is required.");
         }
 
-        rescueSkills.add(skill);
-    }
+        String cleanedSkill = skill.trim();
 
+        if (!rescueSkills.contains(cleanedSkill)) {
+            rescueSkills.add(cleanedSkill);
+        }
+    }
 
     // Equipment management
     public void addEquipment(String equipment) {
-        if (equipment == null || equipment.trim().isEmpty()) {
+        if (equipment == null || equipment.isBlank()) {
             throw new IllegalArgumentException("Equipment is required.");
         }
 
-        availableEquipment.add(equipment);
-    }
+        String cleanedEquipment = equipment.trim();
 
+        if (!availableEquipment.contains(cleanedEquipment)) {
+            availableEquipment.add(cleanedEquipment);
+        }
+    }
 
     // Supported animal management
     public void addSupportedAnimalType(String animalType) {
-        if (animalType == null || animalType.trim().isEmpty()) {
+        if (animalType == null || animalType.isBlank()) {
             throw new IllegalArgumentException("Animal type is required.");
         }
 
-        supportedAnimalTypes.add(animalType);
+        String cleanedAnimalType = animalType.trim();
+
+        if (!supportedAnimalTypes.contains(cleanedAnimalType)) {
+            supportedAnimalTypes.add(cleanedAnimalType);
+        }
     }
 }

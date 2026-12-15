@@ -8,10 +8,9 @@ public class RescueIncident {
     private final String incidentId;
 
     private Animal animal;
-
     private String location;
     private boolean immediateDanger;
-    private List<String> specialRequirements;
+    private final List<String> specialRequirements;
 
     private final User reporter;
     private final OrganisationStaff recordedBy;
@@ -21,17 +20,9 @@ public class RescueIncident {
 
     private String assignedTeamId;
 
+    public RescueIncident(String incidentId, Animal animal, String location, boolean immediateDanger, List<String> specialRequirements, User reporter, OrganisationStaff recordedBy) {
 
-    public RescueIncident(
-            String incidentId,
-            Animal animal,
-            String location,
-            boolean immediateDanger,
-            List<String> specialRequirements,
-            User reporter,
-            OrganisationStaff recordedBy) {
-
-        if (incidentId == null || incidentId.trim().isEmpty()) {
+        if (incidentId == null || incidentId.isBlank()) {
             throw new IllegalArgumentException("Incident ID is required.");
         }
 
@@ -39,7 +30,7 @@ public class RescueIncident {
             throw new IllegalArgumentException("Animal information is required.");
         }
 
-        if (location == null || location.trim().isEmpty()) {
+        if (location == null || location.isBlank()) {
             throw new IllegalArgumentException("Location is required.");
         }
 
@@ -47,27 +38,29 @@ public class RescueIncident {
             throw new IllegalArgumentException("Reporter information is required.");
         }
 
-        this.incidentId = incidentId;
-        this.animal = animal;
-        this.location = location;
-        this.immediateDanger = immediateDanger;
-
-        if (specialRequirements == null) {
-            this.specialRequirements = new ArrayList<>();
-        } else {
-            this.specialRequirements = new ArrayList<>(specialRequirements);
+        if (recordedBy == null) {
+            throw new IllegalArgumentException("Recording staff information is required.");
         }
 
+        this.incidentId = incidentId.trim();
+        this.animal = animal;
+        this.location = location.trim();
+        this.immediateDanger = immediateDanger;
         this.reporter = reporter;
         this.recordedBy = recordedBy;
 
+        this.specialRequirements = new ArrayList<>();
+
+        if (specialRequirements != null) {
+            for (String requirement : specialRequirements) {
+                validateSpecialRequirement(requirement);
+                this.specialRequirements.add(requirement.trim());
+            }
+        }
+
         this.priority = IncidentPriority.UNASSESSED;
         this.status = IncidentStatus.PENDING_ASSIGNMENT;
-        this.assignedTeamId = null;
     }
-
-
-    // Getters
 
     public String getIncidentId() {
         return incidentId;
@@ -109,9 +102,6 @@ public class RescueIncident {
         return assignedTeamId;
     }
 
-
-    // Setters
-
     public void setAnimal(Animal animal) {
         if (animal == null) {
             throw new IllegalArgumentException("Animal cannot be null.");
@@ -121,11 +111,11 @@ public class RescueIncident {
     }
 
     public void setLocation(String location) {
-        if (location == null || location.trim().isEmpty()) {
+        if (location == null || location.isBlank()) {
             throw new IllegalArgumentException("Location is required.");
         }
 
-        this.location = location;
+        this.location = location.trim();
     }
 
     public void setImmediateDanger(boolean immediateDanger) {
@@ -149,27 +139,31 @@ public class RescueIncident {
     }
 
     public void setAssignedTeamId(String assignedTeamId) {
-        if (assignedTeamId != null && assignedTeamId.trim().isEmpty()) {
+        if (assignedTeamId != null && assignedTeamId.isBlank()) {
             throw new IllegalArgumentException("Invalid team ID.");
+        }
+
+        if (assignedTeamId != null) {
+            assignedTeamId = assignedTeamId.trim();
         }
 
         this.assignedTeamId = assignedTeamId;
     }
 
-
-    // Special requirement management
-
     public void addSpecialRequirement(String requirement) {
-        if (requirement == null || requirement.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Special requirement cannot be empty."
-            );
-        }
-
-        specialRequirements.add(requirement);
+        validateSpecialRequirement(requirement);
+        specialRequirements.add(requirement.trim());
     }
 
     public void removeSpecialRequirement(String requirement) {
-        specialRequirements.remove(requirement);
+        if (requirement != null) {
+            specialRequirements.remove(requirement.trim());
+        }
+    }
+
+    private void validateSpecialRequirement(String requirement) {
+        if (requirement == null || requirement.isBlank()) {
+            throw new IllegalArgumentException("Special requirement cannot be empty.");
+        }
     }
 }

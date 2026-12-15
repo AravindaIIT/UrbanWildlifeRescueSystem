@@ -1,15 +1,18 @@
 package data;
 
-import java.io.File;
-import java.io.FileWriter;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 public class CSVFileManager {
 
@@ -19,12 +22,12 @@ public class CSVFileManager {
 
     private static final String INCIDENTS_HEADER =
             "incidentId, animalType, animalCategory, animalCondition, numberOfAnimals, location, immediateDanger," +
-            "specialRequirements, reporterName, reporterContact, recordedByStaffId, recordedByName," +
-            "recordedByContact, priority, status, assignedTeamId";
+                    "specialRequirements, reporterName, reporterContact, recordedByStaffId, recordedByName," +
+                    "recordedByContact, priority, status, assignedTeamId";
 
     private static final String RESCUE_TEAMS_HEADER =
             "teamId, teamName, supportedAnimalTypes, rescueSkills, availableEquipment, status, currentWorkload," +
-            "maxSimultaneousIncidents";
+                    "maxSimultaneousIncidents";
 
     private static final String TEAM_MEMBERS_HEADER =
             "staffId,name,contactNumber,teamId";
@@ -37,7 +40,9 @@ public class CSVFileManager {
         this("data/incidents.csv", "data/rescue_teams.csv", "data/team_members.csv");
     }
 
-    public CSVFileManager(String incidentsFile, String rescueTeamsFile, String teamMembersFile) throws IOException {
+    public CSVFileManager(String incidentsFile, String rescueTeamsFile, String teamMembersFile)
+            throws IOException {
+
         this.incidentsFile = incidentsFile;
         this.rescueTeamsFile = rescueTeamsFile;
         this.teamMembersFile = teamMembersFile;
@@ -50,88 +55,93 @@ public class CSVFileManager {
     private void createFileIfNotExists(String fileName, String header)
             throws IOException {
 
-        File file = new File(fileName);
-        File parentFolder = file.getParentFile();
+        Path filePath = Path.of(fileName);
+        Path parentFolder = filePath.getParent();
 
-        if (parentFolder != null && !parentFolder.exists()) {
-            if (!parentFolder.mkdirs()) {
-                throw new IOException("Could not create folder: " + parentFolder);
-            }
+        if (parentFolder != null) {
+            Files.createDirectories(parentFolder);
         }
 
-        if (!file.exists()) {
-            writeNewCsvFile(file, header);
+        if (Files.notExists(filePath)) {
+            writeNewCsvFile(filePath, header);
         }
     }
 
-    private void writeNewCsvFile(File file, String header)
+    private void writeNewCsvFile(Path file, String header)
             throws IOException {
 
-        try (FileWriter writer = new FileWriter(file)) {
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                file,
+                StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE_NEW,
+                StandardOpenOption.WRITE)) {
+
             writer.write(header);
-            writer.write(System.lineSeparator());
+            writer.newLine();
         }
     }
 
     public List<String[]> readIncidentRows() throws IOException {
-        return readCsvRows(
-                incidentsFile,
-                INCIDENTS_HEADER,
-                INCIDENT_COLUMNS
-        );
+        return readCsvRows(incidentsFile, INCIDENT_COLUMNS);
     }
 
     public List<String[]> readRescueTeamRows() throws IOException {
-        return readCsvRows(
-                rescueTeamsFile,
-                RESCUE_TEAMS_HEADER,
-                RESCUE_TEAM_COLUMNS
-        );
+        return readCsvRows(rescueTeamsFile, RESCUE_TEAM_COLUMNS);
     }
 
     public List<String[]> readTeamMemberRows() throws IOException {
-        return readCsvRows(
-                teamMembersFile,
-                TEAM_MEMBERS_HEADER,
-                TEAM_MEMBER_COLUMNS
-        );
+        return readCsvRows(teamMembersFile, TEAM_MEMBER_COLUMNS);
     }
 
-
-    private List<String[]> readCsvRows(
-            String fileName,
-            String header,
-            int expectedColumns) throws IOException {
+    private List<String[]> readCsvRows(String fileName, int expectedColumns)
+            throws IOException {
 
         List<String[]> rows = new ArrayList<>();
-        File file = new File(fileName);
+        Path file = Path.of(fileName);
 
-        if (!file.exists()) {
+        if (Files.notExists(file)) {
             return rows;
         }
 
         int lineNumber = 1;
-        String errorMessage = null;
-        Exception parsingException = null;
+        StringBuilder record = new StringBuilder();
+        int recordStartLine = 2;
+        boolean insideQuotes = false;
 
-        try (Scanner scanner = new Scanner(file)) {
+        try (BufferedReader reader = Files.newBufferedReader(
+                file, StandardCharsets.UTF_8)) {
 
-            // Skip the header
-            if (scanner.hasNextLine()) {
-                scanner.nextLine();
+            if (reader.readLine() == null) {
+                return rows;
             }
 
-            while (scanner.hasNextLine()) {
+            String line;
 
-                String line = scanner.nextLine();
+            while ((line = reader.readLine()) != null) {
+
                 lineNumber++;
 
-                if (line.trim().isEmpty()) {
+                if (record.isEmpty()) {
+                    recordStartLine = lineNumber;
+                } else {
+                    record.append('\n');
+                }
+
+                record.append(line);
+
+                insideQuotes = hasUnclosedQuotes(record.toString());
+
+                if (insideQuotes) {
+                    continue;
+                }
+
+                if (record.toString().trim().isEmpty()) {
+                    record.setLength(0);
                     continue;
                 }
 
                 try {
-                    String[] values = parseCsvLine(line);
+                    String[] values = parseCsvLine(record.toString());
 
                     if (values.length != expectedColumns) {
                         throw new IllegalArgumentException(
@@ -143,55 +153,92 @@ public class CSVFileManager {
                     rows.add(values);
 
                 } catch (IllegalArgumentException e) {
-                    errorMessage = "Invalid CSV file: " + fileName +
-                            ". Problem on line " + lineNumber +
-                            ". The original file was preserved and a new file was created.";
-                    parsingException = e;
-                    break;
+                    throw new IOException(
+                            "Invalid CSV file: " + fileName +
+                                    ". Problem starting on line " + recordStartLine +
+                                    ". The original file was preserved and a new file was created.",
+                            e
+                    );
                 }
+
+                record.setLength(0);
             }
-        }
 
-        // The Scanner is now closed, so the file can safely be moved.
-        if (errorMessage != null) {
+            if (insideQuotes) {
+                throw new IOException(
+                        "Invalid CSV file: " + fileName +
+                                ". Quotation marks were not closed on the record starting on line " +
+                                recordStartLine +
+                                ". The original file was preserved and a new file was created."
+                );
+            }
 
-            preserveCorruptedFile(file, header);
+        } catch (IOException e) {
 
-            throw new IOException(errorMessage, parsingException);
+            if (e.getMessage() != null &&
+                    e.getMessage().startsWith("Invalid CSV file:")) {
+
+                preserveCorruptedFile(file, fileName.equals(incidentsFile)
+                        ? INCIDENTS_HEADER
+                        : fileName.equals(rescueTeamsFile)
+                          ? RESCUE_TEAMS_HEADER
+                          : TEAM_MEMBERS_HEADER);
+
+            }
+
+            throw e;
         }
 
         return rows;
     }
 
-
-    private void preserveCorruptedFile(File file, String header)
+    private void preserveCorruptedFile(Path file, String header)
             throws IOException {
 
         String timestamp = LocalDateTime.now().format(
-                DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss")
+                DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS")
         );
 
-        String originalName = file.getName();
-        String backupName = originalName.replace(
-                ".csv",
+        String originalName = file.getFileName().toString();
+
+        String backupName = originalName.replaceFirst(
+                "\\.csv$",
                 "_corrupted_" + timestamp + ".csv"
         );
 
-        File backupFile = new File(file.getParentFile(), backupName);
+        Path backupFile = file.resolveSibling(backupName);
 
-        Files.move(
-                file.toPath(),
-                backupFile.toPath(),
-                StandardCopyOption.REPLACE_EXISTING
-        );
+        Files.move(file, backupFile);
 
         writeNewCsvFile(file, header);
 
         System.out.println();
         System.out.println("WARNING: A corrupted CSV file was detected.");
-        System.out.println("Original file preserved as: " + backupFile.getPath());
-        System.out.println("A new CSV file has been created: " + file.getPath());
+        System.out.println("Original file preserved as: " + backupFile);
+        System.out.println("A new CSV file has been created: " + file);
         System.out.println();
+    }
+
+    private boolean hasUnclosedQuotes(String line) {
+
+        boolean insideQuotes = false;
+
+        for (int i = 0; i < line.length(); i++) {
+
+            if (line.charAt(i) == '"') {
+
+                if (insideQuotes && i + 1 < line.length()
+                        && line.charAt(i + 1) == '"') {
+
+                    i++;
+
+                } else {
+                    insideQuotes = !insideQuotes;
+                }
+            }
+        }
+
+        return insideQuotes;
     }
 
     private String[] parseCsvLine(String line) {
@@ -200,6 +247,7 @@ public class CSVFileManager {
         StringBuilder currentValue = new StringBuilder();
 
         boolean insideQuotes = false;
+        boolean quoteClosed = false;
 
         for (int i = 0; i < line.length(); i++) {
 
@@ -213,16 +261,35 @@ public class CSVFileManager {
                     currentValue.append('"');
                     i++;
 
+                } else if (insideQuotes) {
+
+                    insideQuotes = false;
+                    quoteClosed = true;
+
+                } else if (currentValue.isEmpty() && !quoteClosed) {
+
+                    insideQuotes = true;
+
                 } else {
-                    insideQuotes = !insideQuotes;
+                    throw new IllegalArgumentException(
+                            "Unexpected quotation mark."
+                    );
                 }
 
             } else if (character == ',' && !insideQuotes) {
 
                 values.add(currentValue.toString());
                 currentValue.setLength(0);
+                quoteClosed = false;
 
             } else {
+
+                if (quoteClosed) {
+                    throw new IllegalArgumentException(
+                            "Unexpected character after closing quotation mark."
+                    );
+                }
+
                 currentValue.append(character);
             }
         }
@@ -238,48 +305,55 @@ public class CSVFileManager {
         return values.toArray(new String[0]);
     }
 
-    public void saveIncidentRows(List<String[]> rows)
-            throws IOException {
-
-        rewriteCsvFile(incidentsFile, INCIDENTS_HEADER, rows);
+    public void saveIncidentRows(List<String[]> rows) throws IOException {
+        rewriteCsvFile(incidentsFile, INCIDENTS_HEADER, rows, INCIDENT_COLUMNS);
     }
 
-    public void saveRescueTeamRows(List<String[]> rows)
-            throws IOException {
-
-        rewriteCsvFile(rescueTeamsFile, RESCUE_TEAMS_HEADER, rows);
+    public void saveRescueTeamRows(List<String[]> rows) throws IOException {
+        rewriteCsvFile(rescueTeamsFile, RESCUE_TEAMS_HEADER, rows, RESCUE_TEAM_COLUMNS);
     }
 
-    public void saveTeamMemberRows(List<String[]> rows)
-            throws IOException {
-
-        rewriteCsvFile(teamMembersFile, TEAM_MEMBERS_HEADER, rows);
+    public void saveTeamMemberRows(List<String[]> rows) throws IOException {
+        rewriteCsvFile(teamMembersFile, TEAM_MEMBERS_HEADER, rows, TEAM_MEMBER_COLUMNS);
     }
 
     private void rewriteCsvFile(
             String fileName,
             String header,
-            List<String[]> rows) throws IOException {
+            List<String[]> rows,
+            int expectedColumns) throws IOException {
 
-        File file = new File(fileName);
-        File parentFolder = file.getParentFile();
+        if (rows == null) {
+            throw new IllegalArgumentException("Rows cannot be null.");
+        }
 
-        if (parentFolder != null && !parentFolder.exists()) {
-            if (!parentFolder.mkdirs()) {
-                throw new IOException(
-                        "Could not create folder: " + parentFolder
+        for (String[] row : rows) {
+
+            if (row == null || row.length != expectedColumns) {
+                throw new IllegalArgumentException(
+                        "Each row must contain exactly " + expectedColumns + " columns."
                 );
             }
         }
 
-        File temporaryFile = new File(fileName + ".tmp");
+        Path file = Path.of(fileName);
+        Path parentFolder = file.toAbsolutePath().getParent();
+
+        Files.createDirectories(parentFolder);
+
+        Path temporaryFile = Files.createTempFile(
+                parentFolder,
+                file.getFileName().toString(),
+                ".tmp"
+        );
 
         try {
 
-            try (FileWriter writer = new FileWriter(temporaryFile)) {
+            try (BufferedWriter writer = Files.newBufferedWriter(
+                    temporaryFile, StandardCharsets.UTF_8)) {
 
                 writer.write(header);
-                writer.write(System.lineSeparator());
+                writer.newLine();
 
                 for (String[] row : rows) {
 
@@ -293,31 +367,30 @@ public class CSVFileManager {
                             writer.write(",");
                         }
                     }
-                    writer.write(System.lineSeparator());
+
+                    writer.newLine();
                 }
             }
 
             try {
                 Files.move(
-                        temporaryFile.toPath(),
-                        file.toPath(),
+                        temporaryFile,
+                        file,
                         StandardCopyOption.REPLACE_EXISTING,
                         StandardCopyOption.ATOMIC_MOVE
                 );
 
-            } catch (IOException e) {
+            } catch (AtomicMoveNotSupportedException e) {
+
                 Files.move(
-                        temporaryFile.toPath(),
-                        file.toPath(),
+                        temporaryFile,
+                        file,
                         StandardCopyOption.REPLACE_EXISTING
                 );
             }
 
         } finally {
-
-            if (temporaryFile.exists()) {
-                temporaryFile.delete();
-            }
+            Files.deleteIfExists(temporaryFile);
         }
     }
 

@@ -15,10 +15,11 @@ public abstract class Animal {
     }
 
     public void setCondition(String condition) {
-        if (condition == null || condition.trim().isEmpty()) {
+        if (condition == null || condition.isBlank()) {
             throw new IllegalArgumentException("Animal condition is required.");
         }
-        this.condition = condition;
+
+        this.condition = condition.trim();
     }
 
     public int getNumberOfAnimals() {
@@ -27,10 +28,9 @@ public abstract class Animal {
 
     public void setNumberOfAnimals(int numberOfAnimals) {
         if (numberOfAnimals <= 0) {
-            throw new IllegalArgumentException(
-                    "Number of animals must be greater than zero."
-            );
+            throw new IllegalArgumentException("Number of animals must be greater than zero.");
         }
+
         this.numberOfAnimals = numberOfAnimals;
     }
 

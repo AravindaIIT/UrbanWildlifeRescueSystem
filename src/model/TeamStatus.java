@@ -1,7 +1,5 @@
 package model;
 
 public enum TeamStatus {
-    AVAILABLE,
-    ASSIGNED,
-    UNAVAILABLE
+    AVAILABLE, ASSIGNED, UNAVAILABLE
 }

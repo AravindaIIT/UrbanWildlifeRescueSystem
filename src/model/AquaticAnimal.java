@@ -1,6 +1,6 @@
 package model;
 
-public class AquaticAnimal extends Animal{
+public class AquaticAnimal extends Animal {
 
     private String animalCategory;
 
@@ -14,17 +14,15 @@ public class AquaticAnimal extends Animal{
     }
 
     public void setAnimalCategory(String animalCategory) {
-        if (animalCategory == null || animalCategory.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Animal category cannot be empty"
-            );
+        if (animalCategory == null || animalCategory.isBlank()) {
+            throw new IllegalArgumentException("Animal category cannot be empty.");
         }
 
-        this.animalCategory = animalCategory;
+        this.animalCategory = animalCategory.trim();
     }
 
     @Override
     public String getAnimalType() {
-        return animalCategory;
+        return getAnimalCategory();
     }
 }

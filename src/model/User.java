@@ -19,18 +19,18 @@ public class User {
     }
 
     public void setName(String name) {
-        if (name == null || name.trim().isEmpty()) {
+        if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name is required.");
         }
 
-        this.name = name;
+        this.name = name.trim();
     }
 
     public void setContactNumber(String contactNumber) {
-        if (contactNumber == null || contactNumber.trim().isEmpty()) {
+        if (contactNumber == null || contactNumber.isBlank()) {
             throw new IllegalArgumentException("Contact number is required.");
         }
 
-        this.contactNumber = contactNumber;
+        this.contactNumber = contactNumber.trim();
     }
 }

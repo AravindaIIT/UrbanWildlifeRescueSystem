@@ -1,6 +1,6 @@
 package model;
 
-public class Reptile extends Animal{
+public class Reptile extends Animal {
 
     public Reptile(String condition, int numberOfAnimals) {
         super(condition, numberOfAnimals);

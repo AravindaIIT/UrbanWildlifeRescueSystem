@@ -2,10 +2,5 @@ package model;
 
 public enum IncidentPriority {
 
-    UNASSESSED,
-    CRITICAL,
-    HIGH,
-    MEDIUM,
-    LOW
-
+    UNASSESSED, CRITICAL, HIGH, MEDIUM, LOW
 }
