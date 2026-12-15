@@ -1,4 +1,3 @@
-
 package util;
 
 import model.*;
@@ -28,16 +27,9 @@ public class ReportGeneratorTest {
 
         reportGenerator = new ReportGenerator();
 
-        reporter = new User(
-                "Test Reporter",
-                "0771234567"
-        );
+        reporter = new User("Test Reporter", "0771234567");
 
-        coordinator = new RescueCoordinator(
-                "RC001",
-                "Test Coordinator",
-                "0711234567"
-        );
+        coordinator = new RescueCoordinator("RC001", "Test Coordinator", "0711234567");
 
         deleteReportFiles();
     }
@@ -47,29 +39,13 @@ public class ReportGeneratorTest {
 
         Bird bird = new Bird("Injured", 2);
 
-        RescueIncident pendingIncident = new RescueIncident(
-                "INC001",
-                bird,
-                "Kandy",
-                true,
-                new ArrayList<>(Arrays.asList("First aid")),
-                reporter,
-                coordinator
-        );
+        RescueIncident pendingIncident = new RescueIncident("INC001", bird, "Kandy", true, new ArrayList<>(Arrays.asList("First aid")), reporter, coordinator);
 
         pendingIncident.setPriority(IncidentPriority.HIGH);
 
         Mammal mammal = new Mammal("Stable", 1);
 
-        RescueIncident completedIncident = new RescueIncident(
-                "INC002",
-                mammal,
-                "Peradeniya",
-                false,
-                new ArrayList<>(),
-                reporter,
-                coordinator
-        );
+        RescueIncident completedIncident = new RescueIncident("INC002", mammal, "Peradeniya", false, new ArrayList<>(), reporter, coordinator);
 
         completedIncident.setPriority(IncidentPriority.LOW);
         completedIncident.setStatus(IncidentStatus.COMPLETED);
@@ -83,13 +59,9 @@ public class ReportGeneratorTest {
         //report generation
         reportGenerator.generateReports(incidents);
 
-        File pendingFile = new File(
-                REPORT_DIRECTORY + File.separator + "pending_incidents_report.txt"
-        );
+        File pendingFile = new File(REPORT_DIRECTORY + File.separator + "pending_incidents_report.txt");
 
-        File completedFile = new File(
-                REPORT_DIRECTORY + File.separator + "completed_incidents_report.txt"
-        );
+        File completedFile = new File(REPORT_DIRECTORY + File.separator + "completed_incidents_report.txt");
 
         assertTrue(pendingFile.exists());
         assertTrue(completedFile.exists());
@@ -101,35 +73,18 @@ public class ReportGeneratorTest {
         assertTrue(pendingContent.contains("Total Incidents: 1"));
         assertTrue(pendingContent.contains("INC001"));
         assertTrue(pendingContent.contains("Kandy"));
-
         assertFalse(pendingContent.contains("INC002"));
 
         assertTrue(completedContent.contains("COMPLETED INCIDENTS REPORT"));
         assertTrue(completedContent.contains("Total Incidents: 1"));
         assertTrue(completedContent.contains("INC002"));
         assertTrue(completedContent.contains("Peradeniya"));
-
         assertFalse(completedContent.contains("INC001"));
-    }
-
-    @Test
-    void testGenerateReportsWithEmptyList() throws Exception {
 
         reportGenerator.generateReports(new ArrayList<>());
 
-        File pendingFile = new File(
-                REPORT_DIRECTORY + File.separator + "pending_incidents_report.txt"
-        );
-
-        File completedFile = new File(
-                REPORT_DIRECTORY + File.separator + "completed_incidents_report.txt"
-        );
-
-        assertTrue(pendingFile.exists());
-        assertTrue(completedFile.exists());
-
-        String pendingContent = Files.readString(pendingFile.toPath());
-        String completedContent = Files.readString(completedFile.toPath());
+        pendingContent = Files.readString(pendingFile.toPath());
+        completedContent = Files.readString(completedFile.toPath());
 
         assertTrue(pendingContent.contains("Total Incidents: 0"));
         assertTrue(pendingContent.contains("No incidents found."));
@@ -141,10 +96,7 @@ public class ReportGeneratorTest {
     @Test
     void testGenerateReportsWithNullList() {
 
-        Exception exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> reportGenerator.generateReports(null)
-        );
+        Exception exception = assertThrows(IllegalArgumentException.class, () -> reportGenerator.generateReports(null));
 
         assertEquals("Incident list cannot be null.", exception.getMessage());
     }
@@ -152,13 +104,9 @@ public class ReportGeneratorTest {
     // Delete generated report files
     private void deleteReportFiles() {
 
-        File pendingFile = new File(
-                REPORT_DIRECTORY + File.separator + "pending_incidents_report.txt"
-        );
+        File pendingFile = new File(REPORT_DIRECTORY + File.separator + "pending_incidents_report.txt");
 
-        File completedFile = new File(
-                REPORT_DIRECTORY + File.separator + "completed_incidents_report.txt"
-        );
+        File completedFile = new File(REPORT_DIRECTORY + File.separator + "completed_incidents_report.txt");
 
         if (pendingFile.exists()) {
             pendingFile.delete();

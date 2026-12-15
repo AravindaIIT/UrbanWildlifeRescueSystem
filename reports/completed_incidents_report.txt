@@ -2,20 +2,8 @@
 COMPLETED INCIDENTS REPORT
 ========================================
 
-Total Incidents: 1
+Total Incidents: 0
 
-----------------------------------------
-Incident ID: INC002
-Animal Type: Mammal
-Animal Condition: Stable
-Number of Animals: 1
-Location: Peradeniya
-Immediate Danger: false
-Priority: LOW
-Status: COMPLETED
-Assigned Team: Not assigned
-Reporter: Test Reporter
-Reporter Contact: 0771234567
-
+No incidents found.
 ========================================
 END OF REPORT

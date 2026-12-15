@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,120 +29,71 @@ class CSVFileManagerTest {
         rescueTeamsFile = tempDirectory.resolve("rescue_teams.csv");
         teamMembersFile = tempDirectory.resolve("team_members.csv");
 
-        csvFileManager = new CSVFileManager(
-                incidentsFile.toString(),
-                rescueTeamsFile.toString(),
-                teamMembersFile.toString()
-        );
+        csvFileManager = new CSVFileManager(incidentsFile.toString(), rescueTeamsFile.toString(), teamMembersFile.toString());
     }
 
     // File creation
 
     @Test
-    void testCreateCsvFiles() {
+    void testCreateCsvFilesAndReadEmptyFiles() throws IOException {
         assertTrue(Files.exists(incidentsFile));
         assertTrue(Files.exists(rescueTeamsFile));
         assertTrue(Files.exists(teamMembersFile));
-    }
 
-    @Test
-    void testCreateCsvFilesWithHeaders() throws IOException {
-        String incidentsHeader = Files.readString(incidentsFile);
-        String rescueTeamsHeader = Files.readString(rescueTeamsFile);
-        String teamMembersHeader = Files.readString(teamMembersFile);
+        assertTrue(Files.readString(incidentsFile).startsWith("incidentId"));
+        assertTrue(Files.readString(rescueTeamsFile).startsWith("teamId"));
+        assertTrue(Files.readString(teamMembersFile).startsWith("staffId"));
 
-        assertTrue(incidentsHeader.startsWith("incidentId"));
-        assertTrue(rescueTeamsHeader.startsWith("teamId"));
-        assertTrue(teamMembersHeader.startsWith("staffId"));
+        assertTrue(csvFileManager.readIncidentRows().isEmpty());
+        assertTrue(csvFileManager.readRescueTeamRows().isEmpty());
+        assertTrue(csvFileManager.readTeamMemberRows().isEmpty());
     }
 
     // Incident CSV tests
 
     @Test
-    void testSaveAndReadIncidentRows() throws IOException {
-        List<String[]> rows = List.<String[]>of(
-                new String[]{
-                        "INC001", "Bird", "", "Injured", "2",
-                        "Kandy", "true", "First Aid|Rescue",
-                        "Test Reporter", "0771234567",
-                        "RC001", "Test Coordinator", "0711234567",
-                        "HIGH", "ASSIGNED", "TEAM001"
-                }
-        );
+    void testSaveAndReadCsvRows() throws IOException {
 
-        csvFileManager.saveIncidentRows(rows);
+        List<String[]> incidentRows = List.<String[]>of(new String[]{"INC001", "Bird", "", "Injured", "2", "Kandy", "true", "First Aid|Rescue", "Test Reporter", "0771234567", "RC001", "Test Coordinator", "0711234567", "HIGH", "ASSIGNED", "TEAM001"});
 
-        List<String[]> result = csvFileManager.readIncidentRows();
+        List<String[]> rescueTeamRows = List.<String[]>of(new String[]{"TEAM001", "Bird Rescue Team", "Bird|Mammal", "First Aid|Climbing", "Medical Kit|Rope", "AVAILABLE", "0", "3"});
 
-        assertEquals(1, result.size());
-        assertEquals(16, result.get(0).length);
-        assertEquals("INC001", result.get(0)[0]);
-        assertEquals("Bird", result.get(0)[1]);
-        assertEquals("Kandy", result.get(0)[5]);
-        assertEquals("HIGH", result.get(0)[13]);
-        assertEquals("TEAM001", result.get(0)[15]);
-    }
+        List<String[]> teamMemberRows = List.<String[]>of(new String[]{"TM001", "Test Member", "0771234567", "TEAM001"});
 
-    // Rescue team csv tests
+        csvFileManager.saveIncidentRows(incidentRows);
+        csvFileManager.saveRescueTeamRows(rescueTeamRows);
+        csvFileManager.saveTeamMemberRows(teamMemberRows);
 
-    @Test
-    void testSaveAndReadRescueTeamRows() throws IOException {
-        List<String[]> rows = List.<String[]>of(
-                new String[]{
-                        "TEAM001", "Bird Rescue Team",
-                        "Bird|Mammal",
-                        "First Aid|Climbing",
-                        "Medical Kit|Rope",
-                        "AVAILABLE", "0", "3"
-                }
-        );
+        List<String[]> incidents = csvFileManager.readIncidentRows();
+        List<String[]> teams = csvFileManager.readRescueTeamRows();
+        List<String[]> members = csvFileManager.readTeamMemberRows();
 
-        csvFileManager.saveRescueTeamRows(rows);
+        assertEquals(1, incidents.size());
+        assertEquals(16, incidents.get(0).length);
+        assertEquals("INC001", incidents.get(0)[0]);
+        assertEquals("Bird", incidents.get(0)[1]);
+        assertEquals("Kandy", incidents.get(0)[5]);
+        assertEquals("HIGH", incidents.get(0)[13]);
+        assertEquals("TEAM001", incidents.get(0)[15]);
 
-        List<String[]> result = csvFileManager.readRescueTeamRows();
+        assertEquals(1, teams.size());
+        assertEquals(8, teams.get(0).length);
+        assertEquals("TEAM001", teams.get(0)[0]);
+        assertEquals("Bird Rescue Team", teams.get(0)[1]);
+        assertEquals("AVAILABLE", teams.get(0)[5]);
 
-        assertEquals(1, result.size());
-        assertEquals(8, result.get(0).length);
-        assertEquals("TEAM001", result.get(0)[0]);
-        assertEquals("Bird Rescue Team", result.get(0)[1]);
-        assertEquals("AVAILABLE", result.get(0)[5]);
-    }
-
-    //team member CSV tests
-
-    @Test
-    void testSaveAndReadTeamMemberRows() throws IOException {
-        List<String[]> rows = List.<String[]>of(
-                new String[]{
-                        "TM001", "Test Member", "0771234567", "TEAM001"
-                }
-        );
-
-        csvFileManager.saveTeamMemberRows(rows);
-
-        List<String[]> result = csvFileManager.readTeamMemberRows();
-
-        assertEquals(1, result.size());
-        assertEquals(4, result.get(0).length);
-        assertEquals("TM001", result.get(0)[0]);
-        assertEquals("Test Member", result.get(0)[1]);
-        assertEquals("TEAM001", result.get(0)[3]);
+        assertEquals(1, members.size());
+        assertEquals(4, members.get(0).length);
+        assertEquals("TM001", members.get(0)[0]);
+        assertEquals("Test Member", members.get(0)[1]);
+        assertEquals("TEAM001", members.get(0)[3]);
     }
 
     // handle extra brakers
-
     @Test
-    void testSaveAndReadValuesContainingCommasAndQuotes()
-            throws IOException {
+    void testSaveAndReadValuesContainingCommasAndQuotes() throws IOException {
 
-        List<String[]> rows = List.<String[]>of(
-                new String[]{
-                        "INC001", "Bird", "", "Injured",
-                        "2", "Kandy, Sri Lanka", "true",
-                        "First Aid", "Test \"Reporter\"", "0771234567",
-                        "", "", "", "HIGH", "PENDING_ASSIGNMENT", ""
-                }
-        );
+        List<String[]> rows = List.<String[]>of(new String[]{"INC001", "Bird", "", "Injured", "2", "Kandy, Sri Lanka", "true", "First Aid", "Test \"Reporter\"", "0771234567", "", "", "", "HIGH", "PENDING_ASSIGNMENT", ""});
 
         csvFileManager.saveIncidentRows(rows);
 
@@ -152,47 +104,23 @@ class CSVFileManagerTest {
         assertEquals("Test \"Reporter\"", result.get(0)[8]);
     }
 
-    // empty file
-
-    @Test
-    void testReadEmptyCsvFiles() throws IOException {
-        assertTrue(csvFileManager.readIncidentRows().isEmpty());
-        assertTrue(csvFileManager.readRescueTeamRows().isEmpty());
-        assertTrue(csvFileManager.readTeamMemberRows().isEmpty());
-    }
-
     // corrupted csv
-
     @Test
     void testReadCorruptedCsvFile() throws IOException {
-        Files.writeString(
-                incidentsFile,
-                "incidentId,animalType\nINC001,Bird\n"
-        );
 
-        IOException exception = assertThrows(
-                IOException.class,
-                () -> csvFileManager.readIncidentRows()
-        );
+        Files.writeString(incidentsFile, "incidentId,animalType\nINC001,Bird\n");
 
-        System.out.println("Exception message: " + exception.getMessage());
+        IOException exception = assertThrows(IOException.class, () -> csvFileManager.readIncidentRows());
 
         assertTrue(exception.getMessage().contains("Invalid CSV file"));
         assertTrue(exception.getMessage().contains("line 2"));
 
         try (var files = Files.list(tempDirectory)) {
-            assertTrue(
-                    files.anyMatch(path ->
-                            path.getFileName().toString()
-                                    .contains("_corrupted_")
-                    )
-            );
+            assertTrue(files.anyMatch(path -> path.getFileName().toString().contains("_corrupted_")));
         }
 
         //new CSV file with its header
         assertTrue(Files.exists(incidentsFile));
-        assertTrue(
-                Files.readString(incidentsFile).startsWith("incidentId")
-        );
+        assertTrue(Files.readString(incidentsFile).startsWith("incidentId"));
     }
 }
