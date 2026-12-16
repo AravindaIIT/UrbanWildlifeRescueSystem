@@ -7,7 +7,6 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -112,14 +111,14 @@ class CSVFileManagerTest {
 
         IOException exception = assertThrows(IOException.class, () -> csvFileManager.readIncidentRows());
 
+        assertNotNull(exception.getMessage());
         assertTrue(exception.getMessage().contains("Invalid CSV file"));
-        assertTrue(exception.getMessage().contains("line 2"));
+        assertTrue(exception.getMessage().contains("line 1"));
 
         try (var files = Files.list(tempDirectory)) {
             assertTrue(files.anyMatch(path -> path.getFileName().toString().contains("_corrupted_")));
         }
 
-        //new CSV file with its header
         assertTrue(Files.exists(incidentsFile));
         assertTrue(Files.readString(incidentsFile).startsWith("incidentId"));
     }

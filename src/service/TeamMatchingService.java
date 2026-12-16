@@ -3,6 +3,7 @@ package service;
 import model.RescueIncident;
 import model.RescueTeam;
 import model.TeamStatus;
+import model.AquaticAnimal;
 
 import util.SortUtil;
 
@@ -40,7 +41,7 @@ public class TeamMatchingService {
                 continue;
             }
 
-            if (isTeamSuitable(animalType, team)) {
+            if (isTeamSuitable(incident, animalType, team)) {
                 suitableTeams.add(team);
             }
         }
@@ -50,22 +51,68 @@ public class TeamMatchingService {
         return suitableTeams;
     }
 
-
-    private boolean isTeamSuitable(String animalType, RescueTeam team) {
+    private boolean isTeamSuitable(RescueIncident incident, String animalType, RescueTeam team) {
 
         if (team.getStatus() == null || team.getStatus() == TeamStatus.UNAVAILABLE) {
             return false;
         }
 
-        // Check maximum incidents
         if (team.getCurrentWorkload() >= team.getMaxSimultaneousIncidents()) {
             return false;
         }
 
-        // Check animal compatibility
+        boolean supportsAnimalType = false;
+
         for (String supportedType : team.getSupportedAnimalTypes()) {
 
             if (supportedType != null && supportedType.equalsIgnoreCase(animalType)) {
+                supportsAnimalType = true;
+                break;
+            }
+
+            if (supportedType != null && incident.getAnimal() instanceof AquaticAnimal) {
+
+                AquaticAnimal aquaticAnimal = (AquaticAnimal) incident.getAnimal();
+
+                if (aquaticAnimal.getAnimalCategory() != null && supportedType.equalsIgnoreCase(aquaticAnimal.getAnimalCategory())) {
+                    supportsAnimalType = true;
+                    break;
+                }
+            }
+        }
+
+        if (!supportsAnimalType) {
+            return false;
+        }
+
+        for (String requirement : incident.getSpecialRequirements()) {
+
+            if (requirement == null || requirement.isBlank()) {
+                continue;
+            }
+
+            if (!isRequirementAvailable(requirement, team)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private boolean isRequirementAvailable(String requirement, RescueTeam team) {
+
+        String requiredItem = requirement.trim();
+
+        for (String equipment : team.getAvailableEquipment()) {
+
+            if (equipment != null && equipment.equalsIgnoreCase(requiredItem)) {
+                return true;
+            }
+        }
+
+        for (String skill : team.getRescueSkills()) {
+
+            if (skill != null && skill.equalsIgnoreCase(requiredItem)) {
                 return true;
             }
         }

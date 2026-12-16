@@ -55,7 +55,7 @@ public class IncidentManager {
         this.rescueTeamManager = rescueTeamManager;
     }
 
-    public void loadIncidents() throws IOException {
+    public synchronized void loadIncidents() throws IOException {
 
         List<String[]> rows = csvFileManager.readIncidentRows();
         List<RescueIncident> loadedIncidents = new ArrayList<>();
@@ -80,12 +80,12 @@ public class IncidentManager {
     }
 
     // Returns all incidents
-    public List<RescueIncident> getAllIncidents() {
+    public synchronized List<RescueIncident> getAllIncidents() {
         return new ArrayList<>(incidents);
     }
 
     // Finds incident using ID
-    public RescueIncident findIncidentById(String incidentId) {
+    public synchronized RescueIncident findIncidentById(String incidentId) {
 
         if (incidentId == null || incidentId.isBlank()) {
             return null;
@@ -102,7 +102,7 @@ public class IncidentManager {
         return null;
     }
 
-    public String generateIncidentId() {
+    public synchronized String generateIncidentId() {
 
         int nextNumber = 1;
 
@@ -118,7 +118,7 @@ public class IncidentManager {
         }
     }
 
-    public void addIncident(RescueIncident incident) throws IOException {
+    public synchronized void addIncident(RescueIncident incident) throws IOException {
 
         if (incident == null) {
             throw new IllegalArgumentException("Incident cannot be null.");
@@ -140,7 +140,7 @@ public class IncidentManager {
     }
 
     // Assesses and saves priority
-    public IncidentPriority assessIncidentPriority(String incidentId) throws IOException {
+    public synchronized IncidentPriority assessIncidentPriority(String incidentId) throws IOException {
 
         RescueIncident incident = findIncidentById(incidentId);
 
@@ -164,7 +164,7 @@ public class IncidentManager {
     }
 
     //find suitable rescue team for an incident
-    public List<RescueTeam> findSuitableTeams(String incidentId) {
+    public synchronized List<RescueTeam> findSuitableTeams(String incidentId) {
 
         if (rescueTeamManager == null) {
             throw new IllegalStateException("RescueTeamManager has not been initialised.");
@@ -179,7 +179,7 @@ public class IncidentManager {
         return teamMatchingService.findSuitableTeams(incident, rescueTeamManager.getAllTeams());
     }
 
-    public void assignRescueTeam(String incidentId, String teamId) throws IOException {
+    public synchronized void assignRescueTeam(String incidentId, String teamId) throws IOException {
 
         if (rescueTeamManager == null) {
             throw new IllegalStateException("RescueTeamManager has not been initialised.");
@@ -232,7 +232,7 @@ public class IncidentManager {
     }
 
     //get all incidents of a team
-    public List<RescueIncident> getIncidentsByTeamId(String teamId) {
+    public synchronized List<RescueIncident> getIncidentsByTeamId(String teamId) {
 
         if (teamId == null || teamId.isBlank()) {
             throw new IllegalArgumentException("Team ID cannot be empty.");
@@ -251,7 +251,7 @@ public class IncidentManager {
         return assignedIncidents;
     }
 
-    public void updateIncidentStatus(String incidentId, IncidentStatus newStatus) throws IOException {
+    public synchronized void updateIncidentStatus(String incidentId, IncidentStatus newStatus) throws IOException {
 
         if (newStatus == null) {
             throw new IllegalArgumentException("Incident status cannot be null.");
@@ -351,7 +351,7 @@ public class IncidentManager {
     }
 
     //save to csv
-    public void saveIncidents() throws IOException {
+    public synchronized void saveIncidents() throws IOException {
 
         List<String[]> rows = new ArrayList<>();
 

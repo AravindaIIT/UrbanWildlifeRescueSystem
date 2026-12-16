@@ -27,8 +27,8 @@ public abstract class Animal {
     }
 
     public void setNumberOfAnimals(int numberOfAnimals) {
-        if (numberOfAnimals <= 0) {
-            throw new IllegalArgumentException("Number of animals must be greater than zero.");
+        if (numberOfAnimals == 0 || numberOfAnimals < -1) {
+            throw new IllegalArgumentException("Number of animals must be positive or -1 if unknown.");
         }
 
         this.numberOfAnimals = numberOfAnimals;

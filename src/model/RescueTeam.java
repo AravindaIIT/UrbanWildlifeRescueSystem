@@ -17,6 +17,7 @@ public class RescueTeam {
     private int currentWorkload;
     private int maxSimultaneousIncidents;
 
+
     public RescueTeam(String teamId, String teamName, List<RescueTeamMember> teamMembers, List<String> supportedAnimalTypes, List<String> rescueSkills, List<String> availableEquipment, int maxSimultaneousIncidents) {
 
         if (teamId == null || teamId.isBlank()) {
@@ -25,6 +26,18 @@ public class RescueTeam {
 
         if (teamName == null || teamName.isBlank()) {
             throw new IllegalArgumentException("Team name is required.");
+        }
+
+        if (supportedAnimalTypes == null || supportedAnimalTypes.isEmpty()) {
+            throw new IllegalArgumentException("At least one supported animal type is required.");
+        }
+
+        if (rescueSkills == null || rescueSkills.isEmpty()) {
+            throw new IllegalArgumentException("At least one rescue skill is required.");
+        }
+
+        if (availableEquipment == null || availableEquipment.isEmpty()) {
+            throw new IllegalArgumentException("At least one equipment item is required.");
         }
 
         if (maxSimultaneousIncidents <= 0) {
@@ -45,28 +58,23 @@ public class RescueTeam {
             }
         }
 
-        if (supportedAnimalTypes != null) {
-            for (String animalType : supportedAnimalTypes) {
-                addSupportedAnimalType(animalType);
-            }
+        for (String animalType : supportedAnimalTypes) {
+            addSupportedAnimalType(animalType);
         }
 
-        if (rescueSkills != null) {
-            for (String skill : rescueSkills) {
-                addRescueSkill(skill);
-            }
+        for (String skill : rescueSkills) {
+            addRescueSkill(skill);
         }
 
-        if (availableEquipment != null) {
-            for (String equipment : availableEquipment) {
-                addEquipment(equipment);
-            }
+        for (String equipment : availableEquipment) {
+            addEquipment(equipment);
         }
 
         this.status = TeamStatus.AVAILABLE;
         this.currentWorkload = 0;
         this.maxSimultaneousIncidents = maxSimultaneousIncidents;
     }
+
 
     public String getTeamId() {
         return teamId;

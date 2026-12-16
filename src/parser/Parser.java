@@ -4,6 +4,7 @@ import model.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class Parser {
 
@@ -50,14 +51,14 @@ public class Parser {
 
         List<String> specialRequirements = parseList(row[SPECIAL_REQUIREMENTS]);
 
-        User reporter = new User(row[REPORTER_NAME].trim(), row[REPORTER_CONTACT].trim());
+        User reporter = new User(cleanValue(row[REPORTER_NAME]), cleanValue(row[REPORTER_CONTACT]));
 
         // Create recordedBy -> RescueCoordinator
         OrganisationStaff recordedBy = null;
 
-        String staffId = row[RECORDED_BY_STAFF_ID].trim();
-        String staffName = row[RECORDED_BY_NAME].trim();
-        String staffContact = row[RECORDED_BY_CONTACT].trim();
+        String staffId = cleanValue(row[RECORDED_BY_STAFF_ID]);
+        String staffName = cleanValue(row[RECORDED_BY_NAME]);
+        String staffContact = cleanValue(row[RECORDED_BY_CONTACT]);
 
         if (!staffId.isEmpty() || !staffName.isEmpty() || !staffContact.isEmpty()) {
 
@@ -68,14 +69,14 @@ public class Parser {
             recordedBy = new RescueCoordinator(staffId, staffName, staffContact);
         }
 
-        RescueIncident incident = new RescueIncident(row[INCIDENT_ID].trim(), animal, row[LOCATION].trim(), parseBoolean(row[IMMEDIATE_DANGER]), specialRequirements, reporter, recordedBy);
+        RescueIncident incident = new RescueIncident(cleanValue(row[INCIDENT_ID]), animal, cleanValue(row[LOCATION]), parseBoolean(row[IMMEDIATE_DANGER]), specialRequirements, reporter, recordedBy);
 
         // Restore the saved incident information
         incident.setPriority(parseEnum(row[PRIORITY], IncidentPriority.class));
 
         incident.setStatus(parseEnum(row[INCIDENT_STATUS], IncidentStatus.class));
 
-        String assignedTeamId = row[ASSIGNED_TEAM_ID].trim();
+        String assignedTeamId = cleanValue(row[ASSIGNED_TEAM_ID]);
 
         if (!assignedTeamId.isEmpty()) {
             incident.setAssignedTeamId(assignedTeamId);
@@ -96,20 +97,22 @@ public class Parser {
 
         int animalCount = parseInteger(numberOfAnimals, "Number of animals");
 
+        String cleanedCondition = cleanValue(condition);
+
         Animal animal;
 
         if (type.equals("bird")) {
-            animal = new Bird(condition.trim(), animalCount);
+            animal = new Bird(cleanedCondition, animalCount);
 
         } else if (type.equals("mammal")) {
-            animal = new Mammal(condition.trim(), animalCount);
+            animal = new Mammal(cleanedCondition, animalCount);
 
         } else if (type.equals("reptile")) {
-            animal = new Reptile(condition.trim(), animalCount);
+            animal = new Reptile(cleanedCondition, animalCount);
 
         } else if (type.equals("aquaticanimal")) {
 
-            AquaticAnimal aquaticAnimal = new AquaticAnimal(condition.trim(), animalCount);
+            AquaticAnimal aquaticAnimal = new AquaticAnimal(cleanedCondition, animalCount);
 
             if (animalCategory != null && !animalCategory.trim().isEmpty()) {
                 aquaticAnimal.setAnimalCategory(animalCategory.trim());
@@ -141,8 +144,7 @@ public class Parser {
 
         int maximumIncidents = parseInteger(row[MAX_SIMULTANEOUS_INCIDENTS], "Maximum simultaneous incidents");
 
-        RescueTeam team = new RescueTeam(row[TEAM_ID].trim(), row[TEAM_NAME].trim(), teamMembers, supportedAnimalTypes, rescueSkills, availableEquipment, maximumIncidents);
-
+        RescueTeam team = new RescueTeam(cleanValue(row[TEAM_ID]), cleanValue(row[TEAM_NAME]), teamMembers, supportedAnimalTypes, rescueSkills, availableEquipment, maximumIncidents);
 
         team.setStatus(parseEnum(row[TEAM_STATUS], TeamStatus.class));
 
@@ -159,7 +161,7 @@ public class Parser {
 
         validateColumnCount(row, 4, "Team member");
 
-        RescueTeamMember member = new RescueTeamMember(row[STAFF_ID].trim(), row[MEMBER_NAME].trim(), row[CONTACT_NUMBER].trim());
+        RescueTeamMember member = new RescueTeamMember(cleanValue(row[STAFF_ID]), cleanValue(row[MEMBER_NAME]), cleanValue(row[CONTACT_NUMBER]));
 
         return member;
     }
@@ -208,9 +210,11 @@ public class Parser {
 
     // String -> Boolean conversion
     private boolean parseBoolean(String value) {
+
         if (value == null) {
             throw new IllegalArgumentException("Immediate danger value is required.");
         }
+
         String cleanedValue = value.trim();
 
         if (cleanedValue.equalsIgnoreCase("true") || cleanedValue.equalsIgnoreCase("yes")) {
@@ -233,6 +237,7 @@ public class Parser {
         if (value == null || value.trim().isEmpty()) {
             throw new IllegalArgumentException(enumType.getSimpleName() + " value is required.");
         }
+
         String cleanedValue = normalizeForComparison(value);
 
         for (T enumConstant : enumType.getEnumConstants()) {
@@ -257,9 +262,20 @@ public class Parser {
     }
 
     private String normalizeForComparison(String value) {
+
         if (value == null) {
             return "";
         }
-        return value.replaceAll("\\s+", "").toLowerCase();
+
+        return value.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
+    }
+
+    private String cleanValue(String value) {
+
+        if (value == null) {
+            return "";
+        }
+
+        return value.trim();
     }
 }

@@ -31,6 +31,19 @@ public class User {
             throw new IllegalArgumentException("Contact number is required.");
         }
 
-        this.contactNumber = contactNumber.trim();
+        String cleanedNumber = contactNumber.trim();
+
+        if (!cleanedNumber.matches("\\+?[0-9\\s-]+")) {
+            throw new IllegalArgumentException("Contact number must contain only digits, spaces, hyphens, and an optional leading +.");
+        }
+
+        String digitsOnly = cleanedNumber.replaceAll("[\\s-]", "");
+        digitsOnly = digitsOnly.replaceFirst("^\\+", "");
+
+        if (digitsOnly.length() < 9 || digitsOnly.length() > 15) {
+            throw new IllegalArgumentException("Contact number must contain between 9 and 15 digits.");
+        }
+
+        this.contactNumber = cleanedNumber;
     }
 }

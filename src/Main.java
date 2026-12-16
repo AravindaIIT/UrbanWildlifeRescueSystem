@@ -17,9 +17,9 @@ public class Main {
             Parser parser = new Parser();
 
             //create services
-            IncidentManager incidentManager = new IncidentManager(csvFileManager, parser);
-
             RescueTeamManager rescueTeamManager = new RescueTeamManager(csvFileManager, parser);
+
+            IncidentManager incidentManager = new IncidentManager(csvFileManager, parser, rescueTeamManager);
 
             //crate utilities
             ReportGenerator reportGenerator = new ReportGenerator();
@@ -37,19 +37,16 @@ public class Main {
         } catch (IOException e) {
 
             System.out.println("Error accessing system data files.");
-
             System.out.println("Details: " + e.getMessage());
 
         } catch (IllegalArgumentException e) {
 
             System.out.println("Invalid system data detected during startup.");
-
             System.out.println("Details: " + e.getMessage());
 
         } catch (Exception e) {
 
             System.out.println("An unexpected error occurred while starting the system.");
-
             System.out.println("Details: " + e.getMessage());
         }
     }
