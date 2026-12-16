@@ -91,7 +91,7 @@ class IncidentManagerTest {
 
         incidentManager.addIncident(createIncident("INC003"));
 
-        assertEquals("INC002", incidentManager.generateIncidentId());
+        assertEquals("INC004", incidentManager.generateIncidentId());
     }
 
     @Test
